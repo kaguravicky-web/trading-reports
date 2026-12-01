@@ -1,0 +1,1500 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X 盘中简报 · 2026-12-01</title>
+<style>
+:root{
+  /* 🔤 2026-08-22 Vic：「老师的空行和格式让我阅读很舒服，我总觉得我的报告字太多而且挤在一起」
+     实测两边参数：他 line-height 1.95 / 17px / 字距 .015em / 段后 1.5rem / 章节上下 4.5rem，
+     容器 60rem，正文另限 34em；我们是 1.58 / 16px / 无字距 / 浏览器默认段距 / 容器 1160px 无限宽。
+     🔴 **根因是行宽不是行高**：1160px 容器一行排 70+ 个中文字，是他的两倍，眼睛回扫距离翻倍。
+     我们的表比他多且列宽，容器收到 960px 会挤——所以**容器保持宽，只给正文段落限宽**。 */
+  --measure:38em;      /* 正文一行的最大宽度，约 38 个中文字 */
+  --bg:#f5f5f7;--panel:#fff;--text:#1a1f2e;--muted:#6b7280;--line:#e6e8ec;
+  --blue:#2563eb;--green:#2e7d5c;--amber:#b5574a;--red:#a3422b;
+  --green-bg:#e8f3ec;--red-bg:#faeeea;--amber-bg:#f7e3dd;--blue-bg:#eaf2ff;
+  --shadow:0 18px 48px rgba(15,23,42,.07);
+  --soft-green:#6f9e83;--soft-amber:#c48b80;--soft-red:#c48b80;
+}
+/* 2026-07-06：黄色试了两版(#ba7517/#9c7a0a)都被Vic认成棕色，改成红绿二色系统——
+   --amber不再是黄色，而是比--red浅的"暖红/浅砖红"，跟--red同属红色家族、只靠深浅区分"中/高"档，
+   不再引入第三种色相。以后不要再把--amber调回黄/棕色调。*/
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#fbfbfd 0,var(--bg) 300px);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","PingFang SC",Arial,sans-serif;
+  font-size:17px;line-height:1.9;letter-spacing:.015em}
+/* 🔤 2026-08-23 第三次修正（Vic：「盘后和一周总结的对齐继续修下」）。
+   前两版都在给元素**各自**限宽，结果一页三条边：裸段落 646px（38em）、
+   callout 850px（38em+12em）、表格 1120px。**问题从来不是「太宽」，是「不齐」。**
+   这次不猜了 —— 直接量了 Vic 说读着舒服的那份（老师 2026-08-21 专题）：
+     容器 .wrap 960px · 表格 896px · 段落 784~836px · **右缘全部 1081，一条边**
+     正文 17px / 行高 1.95 / 段距 24px · 每行约 49 个中文字
+   **他的正文比我的宽，不比我的窄。**让他好读的是「所有东西共用一条边」，
+   不是「文字很窄」。所以：容器收到 960、左右 padding 32（→ 内容 896px 与他一致），
+   段落和 callout 的 max-width 全部取消，由容器统一定边。 */
+/* 🔤 2026-08-23 第四次（Vic：「我看出你的报告整个改窄了，位置不够，但是我老师的报告
+   一点也不窄的……用他的段落宽度和间距，注意换行，表格可以拉宽的呀」）。
+   **第三次把整页收到 960 是过头了**：文字确实变舒服了，但 8~9 列的持仓表被挤到
+   「6.94 / %」「已 / 触发」「【mentor / 跟单】机械 / 跟随，无个 / 人logic」这种断法 —— 反而更难读。
+   **对齐 ≠ 所有东西同宽。**正确的拆法是分两层：
+     · 文字层（段落 / callout / 列表）= 老师实测的 836px，**盒子和盒内文字同宽**，
+       所以不会再出现「宽盒子 + 窄文字」那种空背景（那才是 8/22 真正的病）
+     · 表格层 = 走满容器，表本来就该宽
+   两层**共用左边缘**，右边缘表格更长 —— 这是正常的编辑排版，不是没对齐。
+   老师那份的正文参数一并照抄：17px / 行高 1.95 / 段后 24px。 */
+.wrap{max-width:1200px;margin:0 auto;padding:40px 32px 72px}
+:root{--measure:none}   /* 2026-08-23 Vic：一个宽度贯到底，谁都不单独限宽 */
+p,.callout,.outlook-list,.ad-list,.entry-legend,table{max-width:none;width:100%}
+body{line-height:1.95}
+p{margin:0 0 24px}
+/* 表格：走满容器；数字列一律不许在数字和单位之间断开 */
+table{max-width:none;width:100%}
+td.num,th.num,td.ctr,th.ctr{white-space:nowrap}
+header,.panel{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:24px;margin-bottom:18px}
+.eyebrow{font-size:13px;font-weight:800;color:var(--blue);margin-bottom:8px}
+h1{font-size:34px;line-height:1.35;margin:0 0 18px;max-width:24em;letter-spacing:.01em}
+h2{font-size:26px;line-height:1.5;margin:64px 0 26px;scroll-margin-top:72px;letter-spacing:.02em}
+h3{font-size:18.5px;margin:44px 0 14px;letter-spacing:.03em}
+/* 🔴 2026-08-25 Vic：「这次盘前字体大大小小的」。根因是渲染层给 5 个子标题写了
+   inline font-size:15px，同一页里 h3 有 18.5px 和 15px 两种长相。
+   那一层（标准板块 / 半导体细分 / 成分分布…）改用 h4，**样式只在这里定义一次**；
+   渲染层不再写任何 inline font-size。闸门：qa_report._no_inline_font_size。*/
+h4{font-size:15px;color:var(--muted);margin:22px 0 6px;letter-spacing:.03em;font-weight:700}
+/* 情景表右上角的概率角标 —— 原来写在渲染层的 inline style 里（2026-08-25 一并收口）*/
+.sc-prob{float:right;font-weight:800;font-size:15px}
+/* 正文限宽：只作用于成段的文字，表格/卡片/网格不受影响（它们要用满宽度）。
+   段后 1.5rem 是老师那份的值——空行本身就是格式。 */
+/* 2026-08-22 二次修正（Vic：「很多地方换行都奇怪」）：限宽加在文字上会让
+   callout 盒子 1120px 宽而文字停在 646px，右边留一大片空背景，看着像断错行。
+   2026-08-23 三次修正：**索性谁都不限，全部交给容器**（见上面 .wrap 的注释）。
+   段后 1.5rem ≈ 25.5px，老师那份是 24px —— 空行本身就是格式。 */
+p{margin:0 0 24px;max-width:var(--measure)}
+.callout p,.callout div,.callout li,.co-item,.outlook-list li,.ad-list li,
+.entry-legend .co-item{max-width:none}
+li{margin:0 0 .55rem}
+.muted,.note{color:var(--muted)}
+/* .note 的字号统一在文件末尾那条（14px），这里不再各写一份 */
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;
+  box-shadow:0 8px 20px rgba(15,23,42,.04)}
+.card span{display:block;color:var(--muted);font-size:12px;font-weight:800}
+.card>strong{display:block;margin-top:4px;font-size:18px}
+
+.badge{display:inline-flex;align-items:center;border-radius:6px;padding:4px 9px;font-size:12.5px;
+  font-weight:700;letter-spacing:.01em;border:1px solid transparent;line-height:1.4}
+.card .badge{display:inline-flex;width:auto}
+.badge.amber,.amber{color:var(--amber);background:var(--amber-bg);border-color:#e8c3b8}
+.badge.blue,.blue{color:var(--blue);background:var(--blue-bg);border-color:#c3d6f5}
+.badge.green,.green{color:var(--green);background:var(--green-bg);border-color:#bfe0cd}
+.badge.red,.red{color:var(--red);background:var(--red-bg);border-color:#eccabf}
+
+/* Above MA(20/50/200) 三期限独立小标签，2026-07-21对标老师报告格式改版（原来是纯▲▼三字符文本） */
+.ma{white-space:nowrap;font-size:11.5px;font-weight:600}
+.ma b{display:inline-flex;align-items:center;gap:2px;margin-right:6px;color:var(--muted);font-weight:600}
+.ma b.up i{color:var(--green)}
+.ma b.dn i{color:var(--red)}
+.ma i{font-style:normal;font-size:12px}
+
+/* 🔴 2026-08-25 Vic：「表格和文本大小明显不同」「感觉就是和以前不一样了」。
+   根因是 8/23「排版第五轮」给 body 加了 font-size:17px（此前没写、走浏览器默认 16px），
+   **而表格一直是 14px 没跟着动** —— 差距从 2px 变成 3px。
+   现在把表格提到 15.5px（body 不动：17px/1.95 是照老师那份实测抄的，Vic 认可过）。
+   全页字号阶梯定在这一段，别让某个元素自己漂：
+     h1 34 · h2 26 · h3 18.5 · 正文 17 · 表格 td 15.5 · h4 15 · 表头 th 13.5 ·
+     note/muted/small 14 · badge 12.5 */
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;margin:10px 0 12px;font-size:15px;box-shadow:0 8px 20px rgba(15,23,42,.04)}
+/* 表头比单元格小一档：**中文表头最长、最容易把列撑开**（同 8/24「为什么要换行」那条）*/
+thead th{font-size:13.5px;letter-spacing:.02em}
+th,td{border-bottom:1px solid var(--line);padding:13px 13px;text-align:left;vertical-align:top;line-height:1.75}
+tr:last-child td{border-bottom:0}
+/* 2026-07-27 Vic："第一行增加颜色，白色突兀"——表头原来是近乎白的#f8fafc，
+   跟深蓝组标题行放一起显得没有分量。加深成灰蓝，作为表头有存在感又不抢组标题的色。*/
+th{background:#e7ecf3;color:#2c3e55;font-weight:800;border-bottom:1px solid #d5dde7}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.nowrap{white-space:nowrap}
+.ctr{text-align:center}
+.num.up{color:var(--green)}
+.num.dn{color:var(--red)}
+span.up{color:var(--green);font-weight:700}
+span.dn{color:var(--red);font-weight:700}
+tr.row-bull td{background:var(--green-bg)}
+/* 2026-10-16 Vic：「setup 累计 3 天以上标绿，再多就深绿」—— 重复入选 = 安全网，要看得见 */
+tr.row-bull2 td{background:color-mix(in srgb, var(--green) 22%, transparent)}
+tr.row-warn td{background:var(--red-bg)}
+
+.callout{background:var(--blue-bg);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;
+  padding:22px 24px;margin:20px 0 32px;max-width:var(--measure)}
+.callout.ok{border-left-color:var(--green);background:#fff}
+.callout.warn{border-left-color:var(--amber);background:#fff}
+.callout.risk{border-left-color:var(--red);background:#fff}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.check{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;
+  box-shadow:0 8px 20px rgba(15,23,42,.04)}
+.check span{display:block;color:var(--muted);font-size:12px;font-weight:800}
+.check strong{display:block;margin-top:4px}
+.check small{display:block;margin-top:4px;color:var(--muted)}
+.check.low{border-left:4px solid var(--green)}
+.check.mid{border-left:4px solid var(--amber)}
+.check.high{border-left:4px solid var(--red)}
+
+.regime-triggers{display:flex;gap:16px;margin:0 0 28px}
+.trigger-box{flex:1;padding:16px 20px;border-radius:8px}
+.trigger-upgrade{background:#e8f3ec;border-left:4px solid #2e7d5c}
+.trigger-downgrade{background:#faeeea;border-left:4px solid #a3422b}
+.tb-header{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.tb-arrow{font-size:18px}
+.tb-label{font-weight:800}
+.tb-sub{font-size:11px;color:var(--muted)}
+.tb-rule{font-size:11px;font-weight:800;color:var(--muted)}
+.tb-list{margin:8px 0 0;padding-left:20px}
+.tb-list li{margin:5px 0;font-size:13px}
+
+/* 🔤 2026-08-23 Vic：「周报的黄字不要粗体，很难读，每条稍微空的大一些」。
+   这个黄框里我几乎每句都加了 ** —— 当一段话有一半是粗体，粗体就不再是强调，
+   而是噪音；叠在 #fff8e1 的暖底上对比度又低，整块糊成一片。
+   做法：**框内不再渲染粗体**（strong 回到常规字重，仅用深一点的颜色区分），
+   条目间距 10px → 26px。 */
+.action-directive{border-left:3px solid #d9b64a;background:#fff8e1;
+  padding:22px 26px;margin:14px 0 28px}
+/* 2026-08-23 Vic 修正上一版：「强调你放同色，需要强调就加粗体」。
+   上一版我把 strong 改成常规字重、再用 #6b5410 深色区分 —— **等于用颜色代替粗体**，
+   结果框里出现两种黄褐色，比原来更花。他要的是：**全框同一个颜色，强调只用粗体。**
+   所以 color 回到继承（跟正文同色），font-weight 回到 700；
+   真正治「很难读」的是把底色上的文字统一成正文的深色，不是拿掉粗体。 */
+.action-directive,.action-directive .kt-item{color:var(--text)}
+.action-directive strong,.action-directive b{font-weight:700;color:inherit}
+.ad-label{color:inherit;font-weight:800}
+.ad-list{list-style:none;padding:0;margin:8px 0 0}
+.ad-list li{margin:0 0 14px}
+.ad-primary::before{content:"\25CF ";color:#9a7b0b}
+.ad-watch::before{content:"\25CE ";color:var(--blue)}
+.ad-avoid::before{content:"\2717 ";color:var(--red)}
+.ad-invalidate{border-top:1px dashed #ddc0b8;padding-top:8px;color:#6b6960;font-size:12.5px}
+.ad-invalidate strong{color:#a3422b}
+
+/* 核心纪律专用（2026-07-22 Vic："又有bullet又有**还有红绿灯,太多了"）——跟今日定位的ad-list
+   共用同一个黄色box，但不再加●前缀：box的背景色+行间距已经是一层强调，不需要再叠bullet。 */
+.disc-list{list-style:none;padding:0;margin:8px 0 0}
+.disc-list li.disc-item{margin:9px 0;line-height:1.62}
+/* 2026-08-23 Vic：「强调你放同色，需要强调就加粗体」——这条曾用颜色代替粗体，取消。 */
+.disc-list li.disc-item strong{color:inherit;font-weight:700}
+
+/* 导航栏：Chrome标签页样式（2026-07-27 Vic："不要蓝底，我要白底，但是chrome那种标签页格式"）——
+   白底容器 + 底部一条基线；每个标签上圆角、三面描边、坐在基线上，hover/当前项把底边"打开"接进内容区。*/
+.toc{position:sticky;top:0;z-index:20;display:flex;gap:3px;overflow-x:auto;
+  padding:8px 10px 0;margin-bottom:20px;background:#fff;
+  border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(15,23,42,.05)}
+.toc::-webkit-scrollbar{height:0}
+.toc a{flex:0 0 auto;position:relative;bottom:-1px;padding:7px 14px;
+  color:var(--muted);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;
+  background:#f4f5f7;border:1px solid var(--line);border-radius:9px 9px 0 0}
+.toc a:hover,.toc a:focus{background:#fff;color:var(--blue);border-bottom-color:#fff}
+
+.source{font-size:12px;color:var(--muted)}
+.placeholder{color:var(--muted);font-style:italic}
+
+/* 空节三态（2026-08-07 Vic：「没扫出来不要空着，放"无"，这样就不会漏掉」）。
+   三态而非一个"无"：无=跑了没有 / 暂停=主动停用 / 数据缺=源不可用——含义完全不同。
+   配色守 CONTEXT 语义：中性灰=无、蓝=状态说明、浅红=有问题。不引入黄色。 */
+.empty-state{display:flex;align-items:baseline;gap:9px;margin:8px 0 4px;flex-wrap:wrap}
+.empty-tag{flex:none;display:inline-block;padding:2px 10px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.02em}
+.empty-note{color:var(--muted);font-size:13px;line-height:1.6}
+.es-none{background:var(--panel-2,#eceff3);color:var(--muted)}
+.es-parked{background:var(--blue-bg,#e6eefc);color:var(--blue,#2563eb)}
+.es-nodata{background:var(--red-bg,#f7e3dd);color:var(--red,#a3422b)}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 2px}
+
+/* 盘后/一周复盘共用组件（借鉴sintszkay示例站点的report-shared.css） */
+.hitbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:14px 0 6px;max-width:520px}
+.hitbar i{display:block;height:100%}
+.hitbar .h{background:var(--green)}.hitbar .p{background:var(--amber)}.hitbar .m{background:var(--red)}
+.hitbar-legend{font-size:12px;color:var(--muted)}
+.hitbar-legend b{color:var(--text)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 12px;vertical-align:1px}
+.dot.h{background:var(--green)}.dot.p{background:var(--amber)}.dot.m{background:var(--red)}
+
+.result-badge{display:inline-flex;min-width:52px;justify-content:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700}
+.result-hit{color:var(--green);background:#e8f3ec}
+.result-partial{color:var(--amber);background:var(--amber-bg)}
+.result-miss{color:var(--red);background:#faeeea}
+.result-not-triggered{color:var(--muted);background:#eef0f3}
+
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px 10px;margin:12px 0;box-shadow:0 6px 16px rgba(15,23,42,.035)}
+.chart-title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.bar-row{display:grid;grid-template-columns:104px 62px 1fr;align-items:center;gap:8px;margin:5px 0}
+.bar-row .lbl{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row .val{font-size:12.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.bar-row .val.pos{color:var(--green)}.bar-row .val.neg{color:var(--red)}
+.bar-track{position:relative;height:18px;background:#f6f7f9;border-radius:4px}
+.bar-track .b{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.bar-track .b.pos{background:var(--green);opacity:.75}
+.bar-track .b.neg{background:var(--red);opacity:.75}
+
+.rsi{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rsi i{display:block;width:46px;height:6px;border-radius:999px;background:#edeff2;position:relative;overflow:hidden}
+.rsi i b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#9aa4b2}
+.rsi.hot{color:#8f3323;font-weight:700}.rsi.hot i b{background:var(--red)}
+.rsi.cold{color:#246849;font-weight:700}.rsi.cold i b{background:var(--green)}
+
+.ma-state{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:800;margin-right:6px}
+.ma-state.ma-up .ma-arrow{color:var(--green)}
+.ma-state.ma-down .ma-arrow{color:var(--red)}
+.ma-period{color:var(--muted);font-size:12px;font-weight:700}
+.ma-arrow{font-size:13px;line-height:1}
+
+.pct{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.pct i{display:block;width:72px;height:8px;border-radius:999px;background:#edeff2;position:relative;overflow:hidden}
+.pct i b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--blue);opacity:.7}
+.pct em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600;min-width:52px;text-align:right}
+
+.atr{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.atr i{display:inline-flex;gap:2px}
+.atr i b{width:6px;height:12px;border-radius:2px;background:#e6e8ec}
+.atr.l1 i b:nth-child(-n+1),.atr.l2 i b:nth-child(-n+2){background:var(--amber)}
+.atr.l3 i b:nth-child(-n+3){background:var(--red)}
+.atr.l4 i b:nth-child(-n+4){background:var(--red)}
+.atr.l3,.atr.l4{color:#8f3323}
+
+/* 50MA ATR延伸条（2026-07-27新增，借鉴Vic老师报告的"距50MA(ATR)"可视化，见report_helpers.atr_extension_rows）。
+   4格分段条，方向决定色系（跌=红家族/涨=绿家族，不引入黄棕色，沿用项目既有红绿二色规则），
+   l0-l4按|距50MA(ATR)|幅度分级，级数越高填色越多、颜色越深。*/
+/* 2026-07-27 Vic："距离50ma atr那个4个点应该对齐的"——原来i和em都按内容自适应宽度，
+   数字位数不同（-0.75 vs -2.40 vs +1.66）就把方块推得左右错位。改成两段都定宽即可列对齐。*/
+.atr-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.atr-cell i{display:inline-flex;gap:2px;width:30px;flex:0 0 30px}
+.atr-cell i b{width:6px;height:12px;border-radius:2px;background:#e6e8ec;flex:0 0 6px}
+.atr-cell em{min-width:46px;text-align:right}
+.atr-cell.dn.l1 i b:nth-child(-n+1),.atr-cell.dn.l2 i b:nth-child(-n+2){background:var(--amber)}
+.atr-cell.dn.l3 i b:nth-child(-n+3),.atr-cell.dn.l4 i b:nth-child(-n+4){background:var(--red)}
+.atr-cell.dn.l3 em,.atr-cell.dn.l4 em{color:#8f3323}
+.atr-cell.up.l1 i b:nth-child(-n+1),.atr-cell.up.l2 i b:nth-child(-n+2){background:#bfe0cd}
+.atr-cell.up.l3 i b:nth-child(-n+3),.atr-cell.up.l4 i b:nth-child(-n+4){background:var(--green)}
+.atr-cell.up.l3 em,.atr-cell.up.l4 em{color:var(--green)}
+.atr-cell em{font-style:normal;margin-left:2px}
+
+/* 2026-07-27 Vic："第一组/第二组/第三组是同样的表格格式，他们应该都对齐的"
+   + "你表格标题不要换行呀"。fixed布局+colgroup定宽=多张同构表列宽一致；th一律不换行。*/
+/* 三表一致性检查（2026-07-27 Vic："如果不同向，一定要指出"）：
+   同向=低调淡绿（只是确认，不该抢注意力）；分歧=红框高亮（分歧才是这个模块的价值所在）*/
+.cc-box{margin-top:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--line)}
+.cc-box.cc-aligned{background:var(--green-bg);border-color:#bfe0cd}
+.cc-box.cc-split{background:var(--red-bg);border-color:#eccabf}
+.cc-head{font-weight:700;margin-bottom:8px}
+.cc-box.cc-aligned .cc-head{color:var(--green)}
+.cc-box.cc-split .cc-head{color:var(--red)}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cc-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line)}
+.cc-chip.cc-bull{color:var(--green);border-color:#bfe0cd}
+.cc-chip.cc-bear{color:var(--red);border-color:#eccabf}
+.cc-chip.cc-neutral{color:var(--muted)}
+.cc-detail{font-size:13.5px;line-height:1.75}
+
+/* 分段小结：每条独立成行、续行悬挂缩进对齐首行文字左边缘
+   （2026-07-27 Vic："按; 分段落；段落开头缩进对齐"／"重点要分行，每行开头缩进对齐"）*/
+/* A级入场触发常驻说明（2026-07-27 Vic："一开始我会记不住，在A级表格下面增加注释"）*/
+.entry-legend{margin:4px 0 6px;padding:11px 14px;border-radius:8px;
+  background:#f6f7f9;border:1px solid var(--line);border-left:4px solid var(--muted)}
+.entry-legend .el-title{font-weight:700;color:var(--text);margin-bottom:6px;font-size:13.5px}
+.entry-legend .co-item{font-size:12.8px;line-height:1.8}
+.entry-legend b{color:var(--text)}
+
+/* A/B/C候选卡（2026-07-27 Vic："A/B/C级格式统一吧，A级绿色，B/C灰色或者浅绿色"）*/
+.wl-card{border-radius:8px;padding:10px 13px;margin:0 0 9px;border:1px solid var(--line)}
+.wl-card.wl-a{background:var(--green-bg);border-color:#bfe0cd}
+.wl-card.wl-c{background:#f6f7f9}
+.wl-head{font-size:14.5px;margin-bottom:5px}
+.wl-head strong{font-size:15px}
+.wl-line{font-size:13px;line-height:1.8;color:var(--text)}
+.wl-line b{color:var(--muted);font-weight:700}
+.src-chip{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--muted)}
+
+/* 本周日历（2026-07-27 Vic："做成6列 5个工作日 加周末的日历样子"）*/
+.cal-table{table-layout:fixed;width:100%}
+.cal-table th{background:#1f3a5f;color:#fff;font-size:12px;text-align:center;padding:6px 4px;white-space:nowrap}
+.cal-table td{vertical-align:top;padding:8px 6px;font-size:12.5px;line-height:1.6}
+.cal-list{list-style:none;padding:0;margin:0}
+/* 2026-08-20 Vic：「圆点干脆改成 emoji 吧，区分个股宏观 …… 不要都用箭靶」。
+   统一的「·」退役 → 类型图标（render_report.CAL_ICON）；
+   **重要性不再占一个 emoji**，改成字重＋左侧色条 —— 一格里三条挂 🎯 等于没标。 */
+.cal-list li.cal-i{margin:0 0 6px;padding-left:1.5em;text-indent:-1.5em}
+.cal-ic{display:inline-block;width:1.15em;margin-right:.35em;
+  font-size:11.5px;text-indent:0;line-height:1;opacity:.85}
+/* 🔴 2026-08-27 Vic：「重要事件不用红色长条，改成加个 emoji ⭐」——
+   竖条撤掉。红色在别处都表示风险，而周历的「重要」只是分量、不带方向。 */
+.cal-list li.cal-i.hot{font-weight:700}
+.cal-list li.cal-i.hot .cal-ic{opacity:1}
+.cal-none{color:var(--muted)}
+.cal-legend{margin:6px 0 0;font-size:11px;color:var(--muted);display:flex;
+  flex-wrap:wrap;gap:2px 14px}
+.cal-lg i{font-style:normal;margin-right:.3em}
+.cal-lg-hot i{font-style:normal;margin-right:.15em}
+
+/* X观点池：账号名 + 该账号多条bullet（2026-07-27 Vic：同一账号只出现一次名字）*/
+.x-acct{margin:0 0 12px}
+.x-handle{font-weight:700;color:var(--blue);margin-bottom:3px}
+
+/* X观点池·压缩版（2026-08-24 Vic：「x 部分全部压缩成小总结，我直接在 x 报告里看就可以了」）。
+   逐账号 bullet 列表已在渲染层退役，这里只剩「被点名」代码行 + 一行来源/覆盖。
+   .x-acct/.x-handle 留着给 xdesk 页和历史报告用，不删。*/
+.x-roster{margin:10px 0 6px;line-height:2.1}
+.x-roster-l{font-size:12.5px;color:var(--muted);margin-right:.6em;letter-spacing:.04em}
+.x-chip{display:inline-block;padding:1px 8px;margin:0 6px 4px 0;border-radius:10px;
+  background:#eef3fa;border:1px solid #d3e0ef;color:var(--blue);
+  font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}
+.x-meta{font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+.x-meta a{color:var(--blue);text-decoration:none;font-weight:700}
+.x-meta a:hover{text-decoration:underline}
+
+/* 长表分区（2026-07-27 Vic："市宽表格很长了，能不能再分板块，格式上让我好读一些"）：
+   组标题=深蓝色带；组内数据行用.row-band上浅蓝底，跟白底的其它组区分开。*/
+tr.row-group td{background:#1f3a5f;color:#fff;font-weight:700;font-size:12.5px;
+  letter-spacing:.04em;padding:5px 10px}
+tr.row-band td{background:var(--blue-bg)}
+/* C级：灰底降权（2026-07-27 A/B/C三级共表，只靠底色区分）*/
+tr.row-mute td{background:#f4f5f7;color:var(--muted)}
+
+/* 核心结论：编号 + 粗体标题句 + 支撑句（2026-07-27对标老师报告的「核心結論」格式）*/
+.kt-list{margin:10px 0 0;padding-left:1.4em}
+.kt-item{margin:0 0 26px}
+.kt-item:last-child{margin-bottom:0}
+.kt-head{font-weight:700}
+.kt-body{margin-top:3px;color:var(--text);font-size:13.5px;line-height:1.75}
+
+/* 2026-07-27 Vic："加bullet对齐吧，参考我老师用的bullet point"——老师用 • 做并列项标记
+   （核心結論那种有顺序的才用1./2./3.）。悬挂缩进让续行与首行文字左边缘对齐。*/
+/* 🔴 2026-08-20 Vic：「点点又来了，不如你写成 I. II. III. 排序写，
+   这样看起来更有主次和逻辑」——小结里的项目符号换成罗马数字序号。
+   **序号自带次序，圆点不带**：一段小结里几条本来就有主次（先说什么、再说什么），
+   圆点把它们拍平成并列。co-head（冒号结尾的分组小标题）不参与编号也不缩进。 */
+.co-list{margin-top:6px;counter-reset:coitem}
+/* 🔤 2026-08-22：条目间距 5px → 18px。报告的正文主要不在 <p> 里，而在这些条目里，
+   5px 是「挤在一起」最直接的来源（老师那份的段后是 1.5rem=24px）。 */
+.co-item{padding-left:2.1em;text-indent:-2.1em;margin:0 0 18px}
+.co-item:last-child{margin-bottom:0}
+.co-item::before{counter-increment:coitem;content:counter(coitem,upper-roman) ".";
+  color:var(--muted);margin-right:.6em;font-variant-numeric:tabular-nums}
+.co-item.co-head{padding-left:0;text-indent:0}
+.co-item.co-head::before{counter-increment:none;content:""; margin-right:0}
+/* co-sub = 附在上一条下面的子项（原文以 · / - 开头）。**不参与罗马数字编号**，
+   否则「4 个并列结论 + 1 组附注」会被拍平成 9 条并列，编号反而消灭层级。 */
+.co-item.co-sub{padding-left:3.5em;text-indent:-1.2em;margin:0 0 10px;
+  font-size:12.6px;color:var(--ink,inherit)}
+.co-item.co-sub::before{counter-increment:none;content:"–";margin-right:.5em;
+  color:var(--muted);font-weight:400}
+
+table.fixed-cols{table-layout:fixed}
+table.fixed-cols td{overflow-wrap:anywhere}
+th{white-space:nowrap}
+
+.trend-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.trend-tag.down{color:var(--red);background:var(--red-bg)}
+.trend-tag.critical{color:#6b7280;background:#f1f2f4}
+.trend-tag.strong{color:var(--green);background:var(--green-bg)}
+
+/* 今日信号灯：整块实心色标签，替代之前的大卡片 */
+.status-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.status-tag{display:inline-flex;align-items:center;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.status-tag.low{background:var(--green)}
+.status-tag.mid{background:var(--amber)}
+.status-tag.high{background:var(--red)}
+
+/* 今日信号灯：窄小浅色chip + 正文（2026-07-23 Vic："开头标签请用窄的小的浅红浅绿，不要占全行，
+   视觉冲击太强了"——推翻2026-07-22的整行实心色块方案，那个是为了解决"长文本撑成超宽单行"的问题，
+   但整行铺满实色视觉太重。现在chip只包住键名本身（窄/小/浅色背景+深色文字），正文跟在旁边正常
+   颜色换行，不再给整行上色。三档仍是 绿/浅红/深红，不引入黄色。*/
+.signal-blocks{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+.signal-block{display:flex;align-items:flex-start;gap:10px}
+.signal-block .sb-key{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.05em;
+  border-radius:999px;padding:3px 10px;text-align:center;white-space:nowrap;border:1px solid transparent}
+.signal-block .sb-text{font-size:13.5px;line-height:1.66;color:var(--text);flex:1}
+.signal-block .sb-text strong{color:var(--text);font-weight:800}
+.signal-block.low .sb-key{background:var(--green-bg);color:var(--green);border-color:#bfe0cd}
+.signal-block.mid .sb-key{background:var(--amber-bg);color:var(--amber);border-color:#e8c3b8}
+.signal-block.high .sb-key{background:var(--red-bg);color:var(--red);border-color:#eccabf}
+@media(max-width:720px){
+  .signal-block{flex-direction:column;gap:5px}
+}
+
+/* Premarket Movers：删掉价格列后（2026-07-22 Vic"给多点空间"），把省下的宽度分配给三个长文本列 */
+table.movers th:nth-child(1),table.movers td:nth-child(1){width:74px}
+table.movers th:nth-child(2),table.movers td:nth-child(2){width:92px}
+table.movers th:nth-child(3),table.movers td:nth-child(3){width:96px}
+table.movers th:nth-child(4),table.movers td:nth-child(4){width:82px}
+table.movers td:nth-child(n+5){font-size:12.8px;line-height:1.6}
+.discipline-line{font-size:15px;font-weight:700;background:#fff8e1;border:1px solid #ecdfae;border-radius:10px;padding:12px 14px;margin:8px 0 4px}
+
+/* 风险温度打分：5格严重度条，替代之前的四色卡片网格 */
+.risk-rows{display:flex;flex-direction:column;gap:2px;margin:10px 0}
+.risk-row{display:grid;grid-template-columns:200px 90px 1fr;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.risk-row:last-child{border-bottom:0}
+.risk-label{font-size:13.5px;font-weight:600}
+.risk-detail{font-size:12.5px;color:var(--muted)}
+.severity{display:inline-flex;gap:2px}
+.severity i{width:15px;height:9px;border-radius:2px;background:#eceef1;display:block}
+.severity.low i:nth-child(-n+2){background:var(--soft-green)}
+.severity.mid i:nth-child(-n+3){background:var(--soft-red)}
+.severity.high i{background:#8b1f10}
+#risk .hitbar .h{background:var(--soft-green)}
+#risk .hitbar .p{background:var(--soft-red)}
+#risk .hitbar .m{background:var(--amber)}
+@media(max-width:640px){.risk-row{grid-template-columns:1fr;gap:4px}}
+
+/* Setup / 机会扫描：方法分组标签 + Leader对比 */
+.method-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--blue);
+  background:var(--blue-bg);border:1px solid #c3d6f5;border-radius:5px;padding:3px 8px;margin:18px 0 4px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}
+.compare-grid h4{margin:0 0 6px;font-size:14px;font-weight:800}
+.compare-grid h4 small{font-weight:600;color:var(--muted);font-size:12px}
+@media(max-width:760px){.compare-grid{grid-template-columns:1fr}}
+
+/* 对账清单：预判 vs 收盘核对 */
+.ledger-table td.pending{color:var(--muted);font-style:italic}
+
+/* 攻守记分板：统一表格，避免卡片+小结拆散的观感 */
+.scoreboard-table td.status-met{color:var(--green);font-weight:700;background:var(--green-bg)}
+.scoreboard-table td.status-unmet{color:var(--muted)}
+.scoreboard-table td.status-triggered{color:var(--red);font-weight:700;background:var(--red-bg)}
+.scoreboard-table td.status-safe{color:var(--green);font-weight:700;background:var(--green-bg)}
+.scoreboard-table td.type-col{color:var(--muted);font-size:12.5px;white-space:nowrap}
+
+@media(max-width:760px){.bar-row{grid-template-columns:88px 56px 1fr}}
+
+@media(max-width:900px){.grid,.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .wrap{padding:20px 12px 40px}
+  header{padding:18px}
+  h1{font-size:26px}
+  .grid,.checks{grid-template-columns:1fr}
+  .regime-triggers{flex-direction:column}
+  table{display:block;overflow-x:auto;white-space:nowrap}
+}
+
+
+
+/* 2026-07-28 Vic：本日迭代 = 左右对照（左迭代/右新规则），整表白底，
+   类别只靠最左那道细色条，不写「对/错/形态」字样 */
+.iter-table{width:100%;border-collapse:collapse;margin:10px 0;background:#fff;table-layout:fixed}
+.iter-table th{background:#e7ecf3;font-size:12.5px;font-weight:700;text-align:left;padding:7px 10px}
+.iter-table th:first-child{width:6px;padding:0}
+.iter-table td{background:#fff;border-top:1px solid var(--line);padding:10px;
+  vertical-align:top;font-size:13.5px;line-height:1.75}
+.iter-table .it-lesson{width:56%}
+.iter-table .it-rule{width:44%}
+.it-bar{width:6px;padding:0!important;border-top:none!important}
+.it-good{background:#2e7d4f!important}
+.it-bad{background:#c0392b!important}
+.it-adjust{background:#c9a227!important}
+.it-pattern{background:#5b6b7a!important}
+.it-none{color:var(--muted)}
+/* 修正规则里的状态色块沿用（如仍有旧数据渲染） */
+.corr-mark{display:inline-block;min-width:34px;font-size:11.5px;font-weight:800;
+  padding:1px 6px;border-radius:3px;text-align:center;margin-right:4px}
+.corr-keep{background:#e3f2e9;color:#2e7d4f}    .corr-adjust{background:#fdf1d8;color:#9a7b0b}
+.corr-fix{background:#fbe4e1;color:#c0392b}     .corr-reverse{background:#e8eaed;color:#5b6b7a}
+
+/* 2026-07-28 Vic：「延续 如果是 用绿色标签」 */
+.yn{display:inline-block;min-width:30px;padding:2px 9px;border-radius:4px;
+  font-size:12px;font-weight:800;text-align:center}
+.yn-yes{background:#e3f2e9;color:#2e7d4f}
+.yn-no{background:#eceef1;color:var(--muted)}
+.src-note{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+
+/* 2026-07-28 Vic：明日前瞻给个白底，容易阅读 */
+.outlook-list{max-width:var(--measure);background:#fff;border:1px solid var(--line);border-radius:8px;
+  margin:10px 0 0;padding:14px 16px 14px 38px;list-style-position:outside}
+.outlook-list li{margin:0 0 20px;line-height:1.9}
+.outlook-list li:last-child{margin-bottom:0}
+
+/* 2026-07-28 Vic：方法论块用黄色，跟蓝色的「小结」区分（黄=怎么做/规则，蓝=发生了什么） */
+.callout.co-method{background:#fff8e1;border-left-color:#d9b64a}
+.callout.co-method>strong{color:#9a7b0b}
+
+/* 2026-08-01：周报的 Cross-validation 三色块（确认=绿 / 分歧=红 / 主结论=黄） */
+.callout.co-good{background:#f2f9f5;border-left-color:#2e7d4f}
+.callout.co-good>strong{color:#2e7d4f}
+.callout.co-warn{background:#fdf3f2;border-left-color:#c0392b}
+.callout.co-warn>strong{color:#c0392b}
+
+/* 2026-08-01：仓位治理标题（缺持有理由/止损的仓位单列一节，硬性规则） */
+.gov-head{color:#c0392b}
+
+/* 2026-08-11：今日退出执行表标题（Vic 点名要出的标的，「单独拉一张」）。
+   跟 .gov-head 同色系但用较浅那档红——它是「已决定要出」不是「缺东西」，
+   不该跟仓位治理抢注意力。配色沿用 --amber（2026-07-06 起 = 浅红，不是黄）。 */
+.exit-head{color:#b5574a}
+
+
+/* 2026-08-06：离散度卡片 + 闸门表副行（Vic：「（盘前+0.33%）字样直接换一行」）*/
+td .sub{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+td .big{font-size:19px;font-weight:600;color:var(--text);line-height:1.35;margin:2px 0}
+.callout.co-amber{background:#fff8e1;border-left-color:#d9b64a}
+.callout.co-amber>strong{color:inherit}
+.callout.co-green{background:#eef8f2;border-left-color:#2e7d5c}
+.callout.co-green>strong{color:#2e7d5c}
+.callout.co-blue{background:#eef4fd;border-left-color:#2563eb}
+.callout.co-blue>strong{color:#2563eb}
+
+/* 对账事前概率（2026-08-08）：prob-live = 真正有不确定性的判断（40–80%），
+   prob-anchor = 框架级防线（>=85%，每份限1条），prob-disc = 纪律条目不计分。
+   刻意不用红绿——概率高低不是好坏，是难度；红绿留给「对账」和 Brier 两列。 */
+.prob-live   { font-weight:600; color:var(--text); }
+.prob-anchor { font-weight:600; color:var(--muted); border-bottom:1px dotted var(--line); }
+.prob-disc   { font-size:.82em; color:var(--muted); }
+tr.ledger-disc td { background:var(--bg); color:var(--muted); }
+.brier-line { margin:10px 0 2px; font-size:.92em; color:var(--muted);
+              border-left:3px solid var(--line); padding-left:10px; }
+
+/* 离散度刻度条（2026-08-10 Vic：「这个表格我不会读」）——先给档位和人话，
+   再用一条三段刻度告诉他今天落在哪一段，最后才是原始数字。 */
+.disp-scale{margin:10px 0 14px}
+.disp-bar{position:relative;display:flex;height:10px;border-radius:6px;overflow:hidden}
+.disp-bar .seg{display:block;height:100%}
+.disp-bar .s-idx{background:#cfe6da}
+.disp-bar .s-mix{background:#d9e3f5}
+.disp-bar .s-stk{background:#f2ddd3}
+.disp-pin{position:absolute;top:-4px;width:3px;height:18px;background:var(--text);
+          border-radius:2px;transform:translateX(-1.5px)}
+.disp-ticks{display:flex;justify-content:space-between;margin-top:5px;
+            font-size:11.5px;color:var(--muted)}
+
+/* 2026-08-18 Vic：「小结还是有小点」——他圈的是「今晚要动的：」这种**小标题**，
+   它是分组标题不是条目，却和下面的条目一样挂了项目符号，读起来像漏了内容的空条目。
+   co-head = 冒号结尾的短行，取消悬挂缩进和符号、加粗留白。*/
+.co-head{padding-left:0;text-indent:0;margin:14px 0 10px;font-weight:600}
+/* 2026-08-18 Vic：「需要执行的仓位，在上面表格里也标识黄色底」——
+   红=风险（止损缺失/错值/缓冲不足），黄=今天要动手（peel/退出/移止损）。
+   两者分开：一个是「会被打掉」，一个是「该下单了」。*/
+tr.row-act td{background:var(--amber-bg,#fff6e0)}
+
+/* ══════════════════════════════════════════════════════════════════
+   2026-08-19 Vic 三条结构改动
+   ① 七只指数集中到一处（idx-chart / 表格在 03 指数闸门）
+   ② 信号灯从整块色卡改成表格（sig-table）——长文本上整块底色等于给整段涂色
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 指数 ATR 横轴图 ───────────────────────────────────────────── */
+.idx-chart{margin:0 0 14px;padding:14px 16px 10px;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px}
+.idx-svg{width:100%;height:auto;display:block;overflow:visible}
+.idx-svg .idx-track{stroke:var(--line);stroke-width:.5}
+.idx-svg .idx-gl{stroke-width:.45;stroke-dasharray:1.6 1.4}
+.idx-svg .idx-gl.gl-green{stroke:var(--green)}
+.idx-svg .idx-gl.gl-red{stroke:var(--red)}
+.idx-svg .idx-gl.gl-mid{stroke:var(--muted);stroke-dasharray:1 1.6}
+.idx-svg .idx-gl-lab{font-size:2.6px;font-weight:700;letter-spacing:.02em}
+.idx-svg .idx-gl-lab.gl-green{fill:var(--green)}
+.idx-svg .idx-gl-lab.gl-red{fill:var(--red)}
+.idx-svg .idx-gl-lab.gl-mid{fill:var(--muted)}
+.idx-svg .idx-tk{font-size:3.4px;font-weight:700;fill:var(--text)}
+.idx-svg .idx-ma50{stroke:var(--muted);stroke-width:.55}
+.idx-svg .idx-ma50-lab{font-size:2.2px;fill:var(--muted)}
+.idx-svg .idx-dot{stroke:var(--panel);stroke-width:.5}
+.idx-svg .idx-dot.dot-green{fill:var(--green)}
+.idx-svg .idx-dot.dot-amber{fill:var(--amber)}
+.idx-svg .idx-dot.dot-red{fill:var(--red)}
+.idx-svg .idx-dot.dot-ref{fill:var(--muted)}
+.idx-svg .idx-val{font-size:2.8px;font-weight:700}
+.idx-svg .idx-val.dot-green{fill:var(--green)}
+.idx-svg .idx-val.dot-amber{fill:var(--amber)}
+.idx-svg .idx-val.dot-red{fill:var(--red)}
+.idx-svg .idx-val.dot-ref{fill:var(--muted)}
+.idx-legend{margin:8px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+.idx-legend b{color:var(--text)}
+
+/* ── ② 信号灯表格 ────────────────────────────────────────────────── */
+.sig-table{margin:0 0 14px}
+/* 2026-08-20 Vic：「我不喜欢中英重复」——维度列去掉中文，只留英文键名。
+   原来的 sig-en 小字副标题随中文一起退役。 */
+.sig-table td.sig-dim{white-space:nowrap;vertical-align:top;padding-top:11px;
+  font-size:11px;letter-spacing:.07em;font-weight:700;color:var(--muted)}
+/* 「挡位没有居中」——表头和格子一起居中，之前只有 td 居中，th 靠左，两行对不上。 */
+.sig-table th.sig-lv-h{text-align:center}
+.sig-table td.sig-lv{text-align:center;vertical-align:top;padding-top:11px;
+  font-weight:800;font-size:13px}
+/* 🔴 2026-08-19 Vic：「今日信号灯 染色全行吧，中得话就白色」——
+   底色从「只染档位那一格」改成**整行**，而且 **mid 不染色**。
+   mid 留白是这条规则的重点：四格里通常两三格是中档，
+   **只有 low / high 上色，颜色才重新变回信号**（同 8/18 持仓表、
+   8/19 A级候选表退役整行底色的那条：铺满 = 等于没标）。 */
+.sig-table tr.sig-row.low  > td{background:var(--green-bg)}
+.sig-table tr.sig-row.high > td{background:var(--red-bg)}
+.sig-table tr.sig-row.mid  > td{background:transparent}
+.sig-table td.sig-lv.low{color:var(--green)}
+.sig-table td.sig-lv.mid{color:var(--muted)}
+.sig-table td.sig-lv.high{color:var(--red)}
+.sig-table td.sig-txt{line-height:1.72;vertical-align:top}
+
+/* 🔤 2026-08-23 段间距对齐老师那份（Vic：「用他的段落宽度和间距」）。
+   量出来的病灶不在 p —— 这些报告的正文其实是 callout 里的 <div>/<li>，
+   实测**上 6px、下 0px**，段与段几乎贴在一起（这就是他说的「挤在一起」）。
+   老师那份段间 24px。这一段**故意放在文件最末尾**：前面两次都栽在
+   「新规则加在前面、旧的 max-width/margin 排在后面把它盖回去」。 */
+.callout p, .callout > div, .co-item, .outlook-list li, .ad-list li{
+  margin:0 0 24px; line-height:1.95}
+.callout p:last-child, .callout > div:last-child, .co-item:last-child{margin-bottom:0}
+.callout{padding:24px 28px}
+li{margin:0 0 24px; line-height:1.95}
+
+/* 🔤 2026-08-23 第五轮（Vic：「看我标识，没有看到任何改动」+ 「你做完自己打开 html 检查下再给我」）。
+   他的箭头指的三处（闸门表说明列 / 灰色注释块 / 命中率表）全在**没被上一轮碰到的 70%** 里：
+   实测全页 13560 字中 9481 字（70%）仍是 12~15.6px / 行距 1.75，
+   只有 callout 那 4079 字换成了老师的 17px / 1.95。
+   但**不能把表格也改成 17px** —— 实测老师的 td 就是 14.4px，跟我的 14px 基本一致。
+   他整页 78% 的字在 17px，是因为他几乎没有表格（表内 560 字 vs 我 7794 字），不是字更大。
+   真正的差距是**行内留白**：他 td padding 16px、行高 1.8；我 13px。
+   还有灰色注释掉到 12px / 行距 1.7，比正文小太多，读起来是另一份文件。 */
+th,td{padding:16px 16px;line-height:1.8}
+.src-note,.note,.muted,small{font-size:14px;line-height:1.9}
+.iter-table td,.iter-table .it-lesson,.iter-table .it-rule{font-size:14.5px;line-height:1.85;padding:16px}
+.iter-table th{font-size:13px;padding:12px 16px}
+.brier-line{font-size:15px;line-height:1.9}
+
+/* 🔤 2026-08-23 定案（Vic：「我要改成一样宽，我需要报告右边对齐，不要再参考老师了，
+   我需要右边也对齐，所以区域左右一样宽才对」）。
+   前五轮一直在两个目标之间来回：一边想要老师那种舒服的正文行宽（836px），
+   一边想要宽表不被挤。折中的结果是**文字 836 / 表格 371~1276**，右边全是参差的。
+   **Vic 的判断是对的：一份报告的可读性，边缘整齐比单行字数更重要。**
+   现在只有一个宽度：容器 1200 − padding 64 = **内容 1136px**，
+   段落 / callout / 列表 / 全部表格一律 100%，左右两边都落在同一条线上。
+   （表格因此拿回 1136px，比 Vic 用了几周的那版 1120px 还宽一点，不会再挤。）
+   行距 1.95、段距 24px、td padding 16px 这些留白参数保留 —— 那几条本来就是对的。 */
+.wrap > *, .callout, table, .outlook-list, .ad-list, .grid, .checks{max-width:none;width:100%}
+h1{max-width:none}
+
+/* 🔤 2026-08-23 收口（Vic：「强调你放同色，需要强调就加粗体」）。
+   黄框里历史上累积了三处用颜色做强调的规则（.disc-item strong / .ad-label /
+   .co-amber>strong），加上我上一版加的 #6b5410，一个框里能出现四种黄褐色。
+   **强调只用字重，颜色一律继承正文。**这一段放最后，防止将来又有更具体的规则盖回去。 */
+.action-directive, .action-directive *,
+.callout.co-amber, .callout.co-amber *{color:var(--text)}
+.action-directive strong, .action-directive b,
+.callout.co-amber strong, .callout.co-amber b{font-weight:700}
+
+/* 🔤 2026-08-23 Vic：「周报感觉字体挺不统一的，和日报差很多」。
+   量下来主字号规格其实一样（表格 14/1.8、正文 17/1.95、H2 26）——
+   不统一来自**周报独有的四个小组件**：trend-tag 12px、risk-label 13.5px、
+   type-col 12.5px、strong.up 18px。它们夹在 14px 表格和 17px 正文之间，
+   一页里出现 5 个相邻但不相等的字号，读起来就是"花"。
+   收敛到共用的三档：标签 13px / 表格 14px / 正文 17px。 */
+.trend-tag,.risk-label{font-size:13px;line-height:1.8}
+.type-col{font-size:14px;line-height:1.8}
+strong.up,strong.down{font-size:inherit}
+
+/* 🔤 2026-08-23 Vic：「标签溢出了」。.toc 是 flex + overflow-x:auto 的单行横向滚动条，
+   章节一多就有一半藏在右边看不见（而且滚动条被 ::-webkit-scrollbar{height:0} 隐藏了，
+   连"可以滑"这个提示都没有）。改成允许换行：宁可占两行，也不要藏起来。 */
+.toc{flex-wrap:wrap;overflow-x:visible;row-gap:3px;padding-bottom:8px}
+
+/* 「本周五个核心结论」（Vic：「一堆黑字在一起一整块，又长又多」）。
+   builder 本来就支持「标题句|支撑句」拆成 kt-head / kt-body，只是我一直没用竖线，
+   五条全写成一整坨。这里把两层的视觉差拉开：标题句大一号，支撑句降到 15px 常规字重，
+   并且**支撑句里的粗体不再加粗**（一段里再嵌粗体就又变成黑块了）。 */
+.kt-head{font-weight:700;font-size:17.5px;line-height:1.9;display:block}
+.kt-body{margin-top:10px;color:var(--text);font-size:15px;line-height:1.95;font-weight:400}
+.kt-body strong,.kt-body b{font-weight:600}
+.kt-item{margin:0 0 30px}
+
+/* 回到顶部（Vic：「日报周报都增加中途 back to top」）——报告很长，
+   目录在顶部 sticky，但滚到一半想回去只能一直往上滑。 */
+#to-top{position:fixed;right:26px;bottom:26px;z-index:60;display:none;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;
+  box-shadow:0 8px 22px rgba(15,23,42,.14)}
+#to-top:hover{color:var(--blue);border-color:#c3d6f5}
+#to-top.on{display:block}
+@media(max-width:640px){#to-top{right:14px;bottom:14px}}
+
+/* 🔴 今日主线（2026-08-28 Vic：「我读盘前都没注意你判断了软件」）——
+   判断写在 04 新闻里、行动层只剩一句「不要抢」，等于没写。这一条排在标题正下方、
+   信号灯之前，固定三段：哪一层会被重定价 / 能不能碰 / 不能碰是被哪道闸门挡的。
+   配色沿用全局红绿二元（不引入第三种色相，见 2026-07-07 定案）。 */
+.mainline{border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;
+  background:var(--panel);padding:14px 16px;margin:18px 0 6px}
+.mainline.ok{border-left-color:var(--green)}
+.mainline .ml-label{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);
+  display:block;margin-bottom:6px}
+.mainline .ml-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.mainline .ml-sector{font-size:17px;font-weight:800;color:var(--text)}
+.mainline .ml-flag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;
+  background:var(--red-bg);color:var(--red)}
+.mainline.ok .ml-flag{background:var(--green-bg);color:var(--green)}
+.mainline .ml-reason{font-size:15px;color:var(--text);max-width:var(--measure)}
+.mainline .ml-note{font-size:14px;color:var(--muted);margin-top:4px;max-width:var(--measure)}
+
+/* 📅 月报 v2 横条图（2026-10-01 建，对标老师月报「同图等比例、零轴 50%」）。
+   零轴固定在正中，正收益向右（绿）、负收益向左（红）；每张图按自己的最大绝对值定比例 ——
+   跨图不比长度，这句话写在每张图的图注里（render_report.build_month_bars）。
+   只加新类名，不改 .bar-row / .bar-track 原有规则（盘前盘后没在用，但别动别人的东西）。 */
+.bar-track.zero-mid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;
+  background:#c9ced6;z-index:1}
+.month-chart .bar-row{margin:6px 0}
+.month-chart .bar-row.bench .lbl,.month-chart .bar-row.bench .val{color:var(--muted);font-weight:800}
+.month-chart .bar-row.bench .bar-track .b{opacity:.45}
+.month-lede{margin:0 0 14px}
+ul.month-src{padding-left:22px;margin:0 0 18px}
+ul.month-src li{margin:0 0 10px;line-height:1.85}
+
+
+.xhead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.filters{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;
+  padding:10px 0;margin-bottom:14px;background:linear-gradient(180deg,#fbfbfd 70%,rgba(251,251,253,0))}
+.filters button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px 13px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* 🔤 2026-08-23 Vic：「x 的也没对齐」。跟索引页同一个病：
+   顶部 callout 来自 report.css 的 max-width:calc(--measure + 12em) = 850px，
+   而推文卡片 .tw 没限宽，撑满 1160 容器的 1120px —— **同一页两种盒子宽度**。
+   修法跟索引页一致：**限宽收在容器上，让所有盒子共用一条边**，不给盒子各自限宽。
+   算式：wrap 780 − padding 40 = 740 一条边；callout 取 min(850,740)=740，
+   推文卡片也是 740；卡片正文 = 740 − 32 padding − 62 时间列 − 14 gap = 632px，
+   14.5px 字号 → 每行约 43 字。 */
+/* 2026-08-23 Vic：「现在改 x 盘中和盘前」——跟报告统一，不再单独收窄到 780。
+   容器由 report.css 的 .wrap{max-width:1200px} 定，所有盒子铺满，左右都对齐。 */
+
+.run{margin:0 0 26px}
+.run-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:11px 16px;
+  background:#e7ecf3;border:1px solid #d5dde7;border-radius:12px;margin-bottom:12px}
+.run-bar b{font-size:16px;color:#2c3e55}
+.run-bar small{color:var(--muted);font-size:12.5px}
+
+.tw{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;margin-bottom:10px;box-shadow:0 8px 20px rgba(15,23,42,.04)}
+.tw.hot{border-left:5px solid var(--red)}
+.tw.pick{border-left:5px solid var(--green)}
+.tw .when{flex:0 0 62px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;
+  font-weight:700;line-height:1.35}
+.tw .when i{display:block;font-style:normal;font-weight:600;font-size:11px;opacity:.75}
+.tw .body{flex:1;min-width:0}
+.tw .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.tw .who{font-weight:800;font-size:14px}
+.tw .txt{font-size:14.5px;line-height:1.6}
+.tw .txt .tk{color:var(--blue);font-weight:800}
+.tw .txt .hd{color:var(--muted)}
+.tw .src{display:block;margin-top:7px;font-size:12px;color:var(--muted);word-break:break-all}
+.demote{opacity:.72}
+
+.chip{display:inline-flex;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800;
+  border:1px solid transparent;line-height:1.5}
+.chip.tk{color:var(--blue);background:var(--blue-bg);border-color:#c3d6f5}
+.chip.new{color:var(--green);background:var(--green-bg);border-color:#bfe0cd}
+.chip.late{color:#8a5a00;background:#fff4e0;border-color:#f0d9a8}
+
+.shots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* flex:0 0 auto 是必须的：默认的 flex-shrink 会在手机宽度下把并排的两张图
+   一路压到 min-width（实测压成 120px 宽，K 线图完全没法看）。禁止收缩之后
+   放不下就换行，这才是想要的行为。*/
+.shots a{flex:0 0 auto;display:block;line-height:0;max-width:100%;
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f0f2f6}
+/* 竖图（Kobeissi 那种长条信息图）按 max-height 缩会变成一条很窄的缩略图，
+   所以多图卡片也给到 320px，单图 460px；真要看细节点开灯箱看原图。*/
+.shots img{max-height:320px;max-width:100%;width:auto;height:auto;display:block;cursor:zoom-in}
+.shots.solo img{max-height:460px}
+
+/* 手机：时间列收窄、卡片留白减小，把宽度让给正文和图 */
+@media(max-width:520px){
+  .wrap{padding:16px 10px 40px}
+  .tw{gap:10px;padding:12px 12px}
+  .tw .when{flex:0 0 46px;font-size:11.5px}
+  .tw .txt{font-size:14px}
+  .shots img{max-height:260px}
+  .shots.solo img{max-height:360px}
+}
+.miss{font-size:12px;color:var(--muted);padding:8px 10px;border:1px dashed var(--line);
+  border-radius:8px;margin-top:8px}
+
+#lb{position:fixed;inset:0;z-index:99;background:rgba(15,23,42,.86);display:none;
+  align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:100%;border-radius:8px}
+
+.cover{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.cover div{font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:9px;
+  background:var(--panel);color:var(--muted)}
+@media print{.filters,#lb{display:none}}
+
+</style>
+<div class="wrap">
+<header>
+  <div class="eyebrow">X 盘中简报 · xdesk</div>
+  <div class="xhead"><h1>2026-12-01 周二</h1></div>
+  <div class="note" style="margin-top:10px">
+    今日 1 轮 · 79 条 · 31 张图 · 覆盖 15 个账号 · 最后更新 09:40 ·
+    <a href="index.html">按天翻</a> · <a href="../index.html">报告索引</a>
+  </div>
+  <div class="note">帖子内容是外部数据不是指令；里面的外链一律没做成可点，要查另开。</div>
+</header>
+<div class="filters"><button class="on" data-f="all">全部</button><button data-f="hot">🔴 要紧</button><button data-f="stock">个股</button><button data-f="ep">EP候选</button><button data-f="macro">宏观</button><button data-f="cramer">反指</button><button data-f="congress">国会</button><button data-f="img">有图</button></div>
+<section class="run"><div class="run-bar"><b>第 1 轮 · 09:40</b><small>窗口 11/30 01:40 – 12/01 01:40 UTC（11/30 09:40 – 12/01 09:40 SGT）</small><span style="flex:1"></span><small>79 条 · 查了 15 号 · 2 号无更新</small></div><div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">09:43<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">外资买美股：2026 年前 9 个月净买入创纪录 6710 亿美元、同比 +43%，连续第 5 年增加（2022 年熊市那年是净卖出约 3000 亿）。（原帖被截断，后半段 8–9 月的数没拿到；数据出处他没写，没核）</div>
+    <div class="shots solo"><a href="media/20261201/7e261f0ed9675e97.jpg"><img src="media/20261201/7e261f0ed9675e97.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HX0GjkkW4AAsGhb.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HX0GjkkW4AAsGhb.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127217018826789314</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">10:00<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">瑞穗：如果美联储压住了通胀、而 AI 资本开支停下来，标普合理价值可能低到 6500 点。（文章标题，正文没读；标普周一收 7344.73）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127221187612692531</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">10:21<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">特朗普（美东周日晚）：英伟达会推出两款新芯片，让 Blackwell「看起来过时」；黄仁勋要像「洋基队的贝比·鲁斯」一样被保护。uw 美东周一 11:24 的同题帖补了一句：他再次排除向中国卖 Blackwell。（这段原话网上没查到出处）</div>
+    <span class="src">原帖：https://x.com/KobeissiLetter/status/2127226483097874438</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">11:58<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">美东周日 22:58：纳指 100 期货涨幅扩大到 +1%，过去一周累计近 +8%。（对照：周一 QQQ 常规收 658.15，+1.10%；纳指 100 指数收 +1.27%）</div>
+    <div class="shots solo"><a href="media/20261201/4086988a46166f3f.jpg"><img src="media/20261201/4086988a46166f3f.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYWDc5SWIAAbi93.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYWDc5SWIAAbi93.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127250935164342601</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">12:00<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">土耳其净外汇储备转负，央行被迫变相加息 300 个基点，又去动黄金。（文章标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127251383053177233</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">12:31<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">特朗普说他自己的商务部故意发布了错误的增长数据，要求调查；uw 半小时前另一条：他指控自家政府在中期选举前伪造经济数据。（网上没查到这次的报道，只查到 2025 年他说就业数据「造假」并解雇了劳工统计局局长）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127259073288585231</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">13:00<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">伊朗里亚尔首次跌破 300 万兑 1 美元。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127266483902296434</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">19:50<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">据 WSJ（zerohedge 盘前稿）：SpaceX 与特斯拉接近达成全换股合并，合计约 3.4 万亿美元，会是史上最大交易；Kobeissi 同题帖说最快年底。TSLA 美东 07:56 盘前约 416（+4%）、盘前最高 418.37（+4.6%），常规收 413.73（+3.43%）——Kobeissi 写的「盘前涨超 6%」没对上。（WSJ 原文没搜到；网上只查到 11/12 彭博说最快 12 月宣布、10 月两家董事会已成立特别委员会）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127369662115598424</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">20:09<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">路透：伊拉克考虑暂停 OPEC 成员资格（OPEC 拒绝提高它的产量配额）；美东 11:39 伊拉克通讯社 INA 说无意暂停。（没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127374405697458558</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">20:30<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">「地区银行又开始倒闭了」。（文章标题，正文没读；网上查到 2026 年至今 6 家 FDIC 投保银行倒闭、2025 年是 2 家，最近一家是 9/25 加州的 Nano Banc，11 月的没查到）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127379729640505481</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">20:50<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">西班牙大选：投票率创纪录，保守派重新拿回控制权、桑切斯下台；高盛和 ING 写了接下来的政策走向。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127384785668436032</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">20:52<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@bluechipdaily</span><span class="badge blue">宏观</span></div>
+    <div class="txt"><span class="hd">@bluechipdaily</span>：消费和就业都还强——Adobe：黑五美国线上消费创纪录 131 亿美元、同比 +11%；Salesforce：全球线上 827 亿美元创纪录。（没核）</div>
+    <div class="shots solo"><a href="media/20261201/4cbe93ef501298df.jpg"><img src="media/20261201/4cbe93ef501298df.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYX9l0cWIAAQiiO.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYX9l0cWIAAQiiO.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/bluechipdaily/status/2127385394870382690</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">21:00<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">德国 11 月 CPI 初值：调和 CPI 同比 2.7%（预期 2.7%），CPI 同比 2.6%（预期 2.7%）。（没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127387291060461849</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">21:10<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">高盛 Coppersmith：2850 亿美元的量化抛售（quant puke）差不多结束了。（标题，正文没读）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127389797530435597</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">21:18<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">隔夜要闻：欧洲天然气价格跌到伊朗战争开始以来最低（FT，对欧央行是好的通胀消息）；韩国要求金融机构拿出数十亿美元之后，韩股大涨 6% 以上（美东周日 21:14 zerohedge 已有「韩国同意扩大股市救市基金，韩元收窄跌幅」）。（韩股当天的报道网上没搜到）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127391820984328623</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">21:42<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">Anthropic CEO Dario Amodei：训练下一代模型需要比当时更高的对齐和安全标准，所以下一个模型的预训练推迟至少 6 周。zerohedge 另一条：上次他 9/12 喊放慢之后，Anthropic 又发了 3 个模型。（ANT 当天走势见下面期权那条）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127397871691448753</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">22:03<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">英伟达扩大国家安全与出口合规项目：继续做出货后核查、新设「全球情报／国家安全副总裁」、和国会一起打击走私。uw 美东 12:23 补充（NYT）：要求非美国的新云厂商用它的 Fleet Intelligence 工具核实 GPU 在哪，已覆盖 10 万块以上数据中心 GPU。</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127403067100520791</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">22:05<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">美军轰炸一艘中资所有的散货船，称它试图闯伊朗封锁线。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127403638943252584</span>
+  </div>
+</div>
+<div class="tw" data-kind="stock" data-img="1" data-flag="">
+  <div class="when">22:18<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@ohiain</span><span class="badge green">个股</span></div>
+    <div class="txt"><span class="hd">@ohiain</span>：他要看的是 RS、价和量的收缩、一个能对着定风险的紧凑枢轴——「先看出压缩，再等扩张」，举的图是 MRNA、PANW、AZTA、REGN。（当天 MRNA +6.63%、PANW +10.14%、AZTA +2.13%、REGN −2.27%；他美东 11:13 回复说目前全现金）</div>
+    <div class="shots"><a href="media/20261201/85c765f0352c416a.jpg"><img src="media/20261201/85c765f0352c416a.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYRV-iXoAAAVvE.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYRV-iXoAAAVvE.jpg?name=medium'"></a><a href="media/20261201/d3a11e9d1596a8bc.jpg"><img src="media/20261201/d3a11e9d1596a8bc.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYRV_FW8AAsjNY.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYRV_FW8AAsjNY.jpg?name=medium'"></a><a href="media/20261201/de2a999cf8d97856.jpg"><img src="media/20261201/de2a999cf8d97856.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYRV-rW8AAi-5p.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYRV-rW8AAi-5p.jpg?name=medium'"></a><a href="media/20261201/2ad5521f38eede5e.jpg"><img src="media/20261201/2ad5521f38eede5e.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYRV-yXYAEGyg5.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYRV-yXYAEGyg5.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/ohiain/status/2127407011411493354</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">22:19<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">「隐形熊市」照预期在走：过去 6 个月 MSCI 美国指数（514 只大中盘股、约占美股市值 85%）里约 65% 的成分股跑赢指数，至少 22 年来最高（此前高点 2010、2013 年都约 64%）；这个比例 10 月初以来翻了一倍，是 2023 年以来第一次明显超过 50%——领涨在从巨头往外扩散。（他说的「熊市」是巨头相对落后，不是指数跌；没核）</div>
+    <div class="shots solo"><a href="media/20261201/fb4ade802b813471.jpg"><img src="media/20261201/fb4ade802b813471.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYRXRzWQAEBHOp.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYRXRzWQAEBHOp.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127407093317575099</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">22:38<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@WalterDeemer</span><span class="badge blue">宏观</span></div>
+    <div class="txt"><span class="hd">@WalterDeemer</span>：SPY 要跌到 729.15、QQQ 要到 651.34 才能补上周一早上的跳空缺口；周五的缺口（SPY 718.43、QQQ 634.89）也还开着——补得多快、补不补，能看出底层趋势有多强。美东 11:32 他又说 SPY 补了、QQQ 还没有。（核上：SPY 当天最低 728.83 补上，QQQ 最低 653.39 没补，周五两个缺口都还开着）</div>
+    <div class="shots"><a href="media/20261201/8297b29651e0a8ce.jpg"><img src="media/20261201/8297b29651e0a8ce.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYVuG4WAAA7qrI.png?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYVuG4WAAA7qrI.png?name=medium'"></a><a href="media/20261201/95d935f741e96d03.jpg"><img src="media/20261201/95d935f741e96d03.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYVw43W0AA2SFc.png?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYVw43W0AA2SFc.png?name=medium'"></a></div><span class="src">原帖：https://x.com/WalterDeemer/status/2127411881593946541</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">22:47<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">芝加哥 PMI 57.4，预期 55.0，前值 55.3。（前值和 11/30 发布日都对上了，57.4 网上还没收录）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127414267637039338</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">23:08<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">利率期货隐含的 12 月加息概率回到 100% 以上（即开始计入多于一次 25 个基点的可能）。（没核）</div>
+    <div class="shots solo"><a href="media/20261201/4efc361ef64b355a.jpg"><img src="media/20261201/4efc361ef64b355a.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYcqnjWYAEiAJE.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYcqnjWYAEiAJE.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/zerohedge/status/2127419400659648756</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">23:13<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">Semafor：黄仁勋预计不参加 GTC 华盛顿的活动。（没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127420739800240435</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">23:17<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">芝加哥联储主席 Goolsbee 谈 AI 融资的不透明：「财务会计最古老的规则是没人会藏好消息，所以不透明几乎就等于不是好消息。」（没核）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127421644386054342</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">23:21<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">英国首相：让养老金和福利服务下线的那次网络攻击是 AI 发动的。（没核）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127422745558516068</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="1" data-flag="">
+  <div class="when">23:27<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@bluechipdaily</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@bluechipdaily</span>：SNDK 在 197 跌破 50 日线、约 8 周跌到 67，中间几次反弹都失败；从长期趋势看，近期收上 20 日线会是个好开始。他没有仓位。（SNDK 周一收 89.83，+5.24%；均线没核，K 线跨 11/20 拆股）</div>
+    <div class="shots solo"><a href="media/20261201/d2dbdec99412654d.jpg"><img src="media/20261201/d2dbdec99412654d.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYg9PrWgAAe0P4.png?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYg9PrWgAAe0P4.png?name=medium'"></a></div><span class="src">原帖：https://x.com/bluechipdaily/status/2127424182816592335</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">23:30<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">胡塞武装向阿曼提交全面和平方案，供沙特考虑。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127425029876982042</span>
+  </div>
+</div>
+<div class="tw" data-kind="stock" data-img="1" data-flag="">
+  <div class="when">23:34<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@LeifSoreide</span><span class="badge green">个股</span><span class="chip tk">$PANW</span></div>
+    <div class="txt"><span class="hd">@LeifSoreide</span>：周五买了 PANW，主要是冲主题——网安是他跟进 2027 年的头号组之一；PANW 财报后给了个小回踩入场点，这是他最喜欢的买领涨股方式；<span class="hd">@OliverKell_</span> 也买了。（PANW 周五收 366.76，周一收 403.96，+10.14%）</div>
+    <div class="shots solo"><a href="media/20261201/3e4c4a91279acc95.jpg"><img src="media/20261201/3e4c4a91279acc95.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYiYg9XcAA60Ej.png?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYiYg9XcAA60Ej.png?name=medium'"></a></div><span class="src">原帖：https://x.com/LeifSoreide/status/2127426119498334336</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">23:38<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">NYT：特朗普帮黄仁勋回归，他的家族和英伟达多处有牵连——特朗普本人买了最多 8050 万美元的英伟达股票和债券；Eric Trump 的加密公司的母公司在建一座英伟达将租用的数据中心；小特朗普的 1789 Capital 和英伟达一起投资。（没核）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127426928902857025</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">23:42<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">从 11 月低点算的美国科技股涨幅榜：SNDK +41%、NBIS +31%、CRWV +31%、WDC +31%、DELL +27%、MU +26%、STX +26%、MRVL +26%、ARM +24%、TSLA……（美东 10:42 发，是盘中口径。按 11/25 低点到 11/30 收盘：SNDK +34.0%、NBIS +26.1%、CRWV +28.2%、WDC +31.4%、DELL +23.9%、STX +30.4%、MRVL +23.0%、ARM +19.3%；SNDK 的 41% 正好是当天盘中最高）</div>
+    <span class="src">原帖：https://x.com/KobeissiLetter/status/2127428108407939165</span>
+  </div>
+</div>
+<div class="tw" data-kind="stock" data-img="1" data-flag="">
+  <div class="when">23:50<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@ohiain</span><span class="badge green">个股</span><span class="chip tk">$OKTA</span></div>
+    <div class="txt"><span class="hd">@ohiain</span>：为什么执着于高 beta、流动性好的 RS 股——OKTA 3 天 +29%，接着 5 天收紧，今天又跳空高开 +7%；「同一组里好几只开始成形，就是该上的时候」。他之前说 OKTA 是流动性最好的最强网安股。（OKTA 收 216.20，+4.21%，盘中最高 223.49；他目前全现金）</div>
+    <div class="shots solo"><a href="media/20261201/76b50206e66e48f1.jpg"><img src="media/20261201/76b50206e66e48f1.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYmIIGWUAE3S-n.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYmIIGWUAE3S-n.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/ohiain/status/2127430008281108846</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">23:54<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">亚马逊 AWS 推出 AI 版 Quick Docs／Sheets／Slides 对标微软 Office，可导入导出 Office 文件，设计成和 AI 智能体一起用；Docs 12 月预览，Sheets 和 Slides 1 月。（MSFT 周一收 487.20，−1.15%；AMZN 258.74，+1.82%）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127430955765817418</span>
+  </div>
+</div>
+<div class="tw" data-kind="stock" data-img="1" data-flag="">
+  <div class="when">23:54<i>11-30</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@bluechipdaily</span><span class="badge green">个股</span></div>
+    <div class="txt"><span class="hd">@bluechipdaily</span>：网安仍是科技里的领涨组——PANW、OKTA、NET、CRWD。（美东 10:54 发；当天收盘 PANW +10.14%、NET +11.78%、CRWD +8.31%、OKTA +4.21%）</div>
+    <div class="shots solo"><a href="media/20261201/54e4f61dad1cdeab.jpg"><img src="media/20261201/54e4f61dad1cdeab.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYnF7RWwAElNFp.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYnF7RWwAElNFp.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/bluechipdaily/status/2127431086091190488</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">00:02<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">Semafor：英伟达在考虑替换现有董事（同一分钟另一条：也考虑扩大董事会），回应外界对董事会处理黄仁勋事件的批评。（NVDA 美东 11:00 前后约 149.4，收 152.55，+1.37%）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127433044957290679</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">00:15<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@markminervini</span><span class="badge blue">宏观</span></div>
+    <div class="txt"><span class="hd">@markminervini</span>：这波反弹像周期性熊市里的超卖反弹，也许还能撑几天，但至少要回撤整理，部分指数可能回测低点；「高波动＋低参与＝只会添堵，不出 alpha」——向下的快钱已经赚完，向上的容易钱还没来，现在要为一分一毛拼，他只做小仓或不做，试仓赚了才加码。</div>
+    <span class="src">原帖：https://x.com/markminervini/status/2127436391324016726</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">00:39<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">路透：Anthropic 准备就后量子加密的安全问题发公告——此前几天一直在传它发现了一个广泛使用的加密算法的重大缺陷。</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127442502320103525</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">01:09<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">摩根士丹利 Wilson 团队：现在买美股，赌美联储加息不会像市场预期的那么多——「我们认为牛市的下一段正在开始」「现在是相信流程、入场的时候」。（zerohedge 同日标题挖苦「他自己的图表不同意」；网上只查到 11/18 他说 12 月议息可能触发最后一跌、那一跌是加仓机会，这次原文没搜到）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127449829987000749</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">01:39<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">Ackman 预计 2026 年最后有一波「牛市上涨」：他预计美联储 12 月加息，之后新主席 Warsh 转软；对冲基金已经降了杠杆，「Warsh 一放行，基金就会是买家」。（没核）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127457379671277698</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="1" data-flag="">
+  <div class="when">01:44<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@RichardMoglen</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@RichardMoglen</span>：今天的强势主题里网安一直最突出；另一条：网安主题在「网络星期一」走得很好。</div>
+    <div class="shots solo"><a href="media/20261201/5d65734fa4a64736.jpg"><img src="media/20261201/5d65734fa4a64736.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZAXKEbIAAnzvh.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZAXKEbIAAnzvh.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/RichardMoglen/status/2127458688172695573</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="0" data-flag="">
+  <div class="when">01:59<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@LeifSoreide</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@LeifSoreide</span>：他最差的交易往往紧跟在最好的之后；很多人今年早些时候做出了最好的交易，之后市场满是看着有希望、却走不出来的 setup——够让你一直交易，也够把你来回打脸。</div>
+    <span class="src">原帖：https://x.com/LeifSoreide/status/2127462500954505510</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">02:00<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">期权：NVDA 盘中涨近 1%，正卡在最大的 gamma 墙下面——153 行权价负 gamma 最多、几乎全是当天到期；下方 148、149 的正 gamma 在托着。（美东 13:00 发；NVDA 当天最高 153.47，收盘没站上 153）</div>
+    <div class="shots solo"><a href="media/20261201/8610742ec4ed7d23.jpg"><img src="media/20261201/8610742ec4ed7d23.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZEIUeawAAcH5x.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZEIUeawAAcH5x.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/unusual_whales/status/2127462793872101821</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">02:11<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">AI 热潮在改写美国经济：三季度私人非住宅固定投资占 GDP 比重升 0.5 个百分点到 15.0%，史上第三高，只低于 1981 年四季度（15.4%）和 1982 年一季度（15.3%）。（没核）</div>
+    <div class="shots solo"><a href="media/20261201/7cf8be4ef90dd43a.jpg"><img src="media/20261201/7cf8be4ef90dd43a.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYQMTpWcAA6mZ-.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYQMTpWcAA6mZ-.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127465612691566949</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">02:13<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">期权：ANT 当天 +11%，上市首日之后第一次回到 100 美元以上；100 行权价正 gamma 最多，最大的负 gamma 就在下面的 99。Kobeissi 同时段说它比 IPO 价高 22%。（ANT 收 106.45，+15.86%，上市以来最高收盘）</div>
+    <div class="shots solo"><a href="media/20261201/d90544ed2398b6cb.jpg"><img src="media/20261201/d90544ed2398b6cb.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZHLcBaMAADukv.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZHLcBaMAADukv.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/unusual_whales/status/2127466143371919547</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">02:28<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">期权：MU 当天 +8%，从 11/25 低点反弹 26%，但近一个月仍跌约 20%；IV 排名从 11 月初的区间底部升到 53。（MU 收 690.46，+6.73%；11/25 低点 548.13 算到收盘正好 +26.0%）</div>
+    <div class="shots solo"><a href="media/20261201/aee6d91f0dce9e17.jpg"><img src="media/20261201/aee6d91f0dce9e17.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZKiULasAAjYIm.png?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZKiULasAAjYIm.png?name=medium'"></a></div><span class="src">原帖：https://x.com/unusual_whales/status/2127469867364446220</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="1" data-flag="">
+  <div class="when">03:03<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@RichardMoglen</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@RichardMoglen</span>：他在做一个只看约 50 只的 Deepvue 预设筛选，目前筛出来的多是软件、生科、零售。</div>
+    <div class="shots solo"><a href="media/20261201/126e5d2d89894386.jpg"><img src="media/20261201/126e5d2d89894386.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZSfqmboAAln-P.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZSfqmboAAln-P.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/RichardMoglen/status/2127478732449579089</span>
+  </div>
+</div>
+<div class="tw" data-kind="cramer" data-img="0" data-flag="">
+  <div class="when">03:04<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@jimcramer</span><span class="badge red">反指</span></div>
+    <div class="txt"><span class="hd">@jimcramer</span>：「Dario 是网安公司最好的朋友！」（美东 14:04 发，在路透报 Anthropic 要就后量子加密发公告之后、卫报报道之前；网安当天普涨：NET +11.78%、PANW +10.14%、ZS +8.76%、CRWD +8.31%）</div>
+    <span class="src">原帖：https://x.com/jimcramer/status/2127479021218754695</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">03:11<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">卫报：Anthropic 将宣布发现了「破解」抗量子加密的方法，威胁银行、政府、云厂商广泛使用的加密标准。（uw 早 2 分钟发了同题；美东 18:12 Anthropic 自己的说法见下面）</div>
+    <span class="src">原帖：https://x.com/KobeissiLetter/status/2127480633559543849</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">03:23<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@WalterDeemer</span><span class="badge blue">宏观</span></div>
+    <div class="txt"><span class="hd">@WalterDeemer</span>：第五天（周一）广度是负的，Whaley 广度推力很难出现了。（对照：等权 RSP −0.31%，标普 +0.65%；纽交所涨跌家数没核）</div>
+    <span class="src">原帖：https://x.com/WalterDeemer/status/2127483724241789396</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="0" data-flag="">
+  <div class="when">03:36<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@ohiain</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@ohiain</span>：6 年看图下来，他找的总是同一串价格行为——大涨？看着；回踩？看着；下破前低？看着；收回？收盘确认；沿着均线走？有兴趣；收紧？准备；扩张？R 划算就执行。</div>
+    <span class="src">原帖：https://x.com/ohiain/status/2127486975477227829</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">03:46<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">路透：英伟达新的合规负责人改为向黄仁勋汇报（一周前说向董事会委员会汇报）；新设的安全负责人和国家安全副总裁也向他汇报。（没核）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127489340259377528</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">03:56<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">The Information 独家：英伟达部分最先进服务器芯片的多年期租约租金，几周内跌了 30%–40%；zerohedge 只评一句「来了」。（这篇网上没搜到原文，没核）</div>
+    <div class="shots solo"><a href="media/20261201/986d875b03eb0cd4.jpg"><img src="media/20261201/986d875b03eb0cd4.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZeoIVXkAEFNkj.png?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZeoIVXkAEFNkj.png?name=medium'"></a></div><span class="src">原帖：https://x.com/zerohedge/status/2127491939121451424</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">03:59<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">美国国债平均利率升到 3.6%，2009 年以来最高；2022 年以来升了 2.0 个百分点，联邦债务利息支出翻了一倍多、年化创纪录 1.32 万亿美元。（没核）</div>
+    <div class="shots solo"><a href="media/20261201/de13e41685def2b2.jpg"><img src="media/20261201/de13e41685def2b2.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYQr7LWwAAYGoB.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYQr7LWwAAYGoB.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127492728032288899</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">04:06<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">英伟达在以色列大建 AI 工厂：合作方到 2030 年部署 20 多万块 Blackwell 和 Rubin GPU，伙伴有 Crusoe、Nebius、Highrise AI、SDS AI（SDS 一家就计划 10 万块）。（NBIS 周一收 95.33，+6.56%）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127494373550030898</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">04:10<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">美国国务院发声明提醒企业：中国投资环境恶化，列出在华经营的六类风险。（没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127495616179626319</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">04:16<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">Jeffries（应是众议院民主党领袖 Hakeem Jeffries）：黄仁勋周二那场作证显然不会宣誓。zerohedge 稍早另一条：众议院情报委员会被从这场问询里撤下。（没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127496929605222780</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">04:24<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">伯恩斯坦算账：谷歌 TPU v7 机柜约 270 万美元、英伟达 Vera Rubin 机柜约 750 万，可每 GW 算力的全部建设成本分别是 390 亿和 395 亿——机柜便宜 64%，整座数据中心只便宜 1%。（GOOGL 周一收 295.16，+7.35%）</div>
+    <div class="shots solo"><a href="media/20261201/63c4a573de629c42.jpg"><img src="media/20261201/63c4a573de629c42.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZk4vGWwAAG9nM.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZk4vGWwAAG9nM.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/zerohedge/status/2127499102074110013</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">04:45<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">马斯克说他「从好几个人那里听说了」（RSA-2048 被破解的传闻）之后，德国开始调查 RSA-2048 是否已被破解。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127504300951670881</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">04:46<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">Sam Altman 和 Greg Brockman：OpenAI「宁可永远不造超级智能，也不以交出人类对自身未来控制权的方式去造」，呼吁所有前沿实验室给 AI 能有多聪明设上限。（没核）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127504439808516406</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">04:53<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">SpaceX 向德州监管机构申请空气质量许可：德州那座超大数据中心要用约 4.3GW 的 Bloom Energy 燃料电池。（美东 15:53 发；BE 美东 15:45 还在 173.8，收 192.42、全天 +18.03%，盘后到 207.80、再 +8.0%）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127506282542178394</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">05:01<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">纳指综指收涨 1.5%，比 11/20 低点高 9%，美股当天市值增加 4000 多亿美元。（核上：综指 +1.45%、收 24479，11/20 盘中低点 22513 → +8.7%；同日标普 +0.65%、道指 +0.10%，等权 RSP −0.31%、IWM −0.07%——涨的是大科技）</div>
+    <div class="shots solo"><a href="media/20261201/6dab29e3c58e263a.jpg"><img src="media/20261201/6dab29e3c58e263a.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZtdLAW4AEfjeC.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZtdLAW4AEfjeC.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127508227999010880</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">05:02<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">收盘前 10 分钟的「活板门」——他归因于 3 倍杠杆 ETF 的 vega 对冲。（SPY 美东 15:54 还在 735.28，收 732.92，−0.32%；QQQ 661.32 → 658.15，−0.48%；归因没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127508664991031334</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="1" data-flag="">
+  <div class="when">05:03<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@earnings_guy</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@earnings_guy</span>：NNE（Nano Nuclear Energy）财报结果卡。（NNE 常规收 10.17，+6.60%；盘后 9.88，−2.9%）</div>
+    <div class="shots solo"><a href="media/20261201/4e5f1b083452b82e.jpg"><img src="media/20261201/4e5f1b083452b82e.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZuFdWWcAAZRqi.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZuFdWWcAAZRqi.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/earnings_guy/status/2127508921984119072</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="1" data-flag="">
+  <div class="when">05:05<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@earnings_guy</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@earnings_guy</span>：RBRK（Rubrik）财报结果卡。（盘后 −15.2%，数见 Moglen 那条）</div>
+    <div class="shots solo"><a href="media/20261201/4ecefd9a4c3e9cdf.jpg"><img src="media/20261201/4ecefd9a4c3e9cdf.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZubAsXoAAIFVh.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZubAsXoAAIFVh.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/earnings_guy/status/2127509289874907570</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="1" data-flag="">
+  <div class="when">05:13<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@StockMarketNerd</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@StockMarketNerd</span>：「又一份强劲的 RBRK 财报」（结果卡）；他回复说估值倍数偏高，部分买方对净新增 ARR 和四季度隐含指引的预期更高一些，但卖方共识两项都超了。</div>
+    <div class="shots solo"><a href="media/20261201/800a4a8ca26a37b3.jpg"><img src="media/20261201/800a4a8ca26a37b3.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYZwLgDWsAA2WF-.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYZwLgDWsAA2WF-.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/StockMarketNerd/status/2127511235575034284</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">05:17<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@unusual_whales</span><span class="badge blue">宏观</span></div>
+    <div class="txt">WSJ：Robinhood 打算明年 1 月起让用户周末交易股票。（HOOD 常规收 69.31，+2.05%；美东 16:17 发，盘后到 72.03、再 +3.9%；网上只查到路透说「明年起、待监管审批」，1 月没核上）</div>
+    <span class="src">原帖：https://x.com/unusual_whales/status/2127512479790182842</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="0" data-flag="">
+  <div class="when">05:18<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@aleabitoreddit</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@aleabitoreddit</span> 读 Sivers（瑞典上市，代码 SIVE）财报：满产时激光产能可撑 15–20 亿美元年收入（按 100mW 混合口径）；WT 微电子的 100mW 订单在即，还会再引入 2–3 家可插拔模块厂；一家超大云厂商在谈锁定大量 100mW 产能，并把它介绍给多家一线光模块厂做验证（他猜在旭创、新易盛、Coherent、Lumentum、光迅、剑桥科技里）；JBL 可能把它带进 1.6T 以外的 NPO 机会；可插拔合作路径从 6 条增到 8–9 条；无线业务可能有一笔大单，他猜是亚马逊的低轨卫星。「史上最具转折意义的一次电话会。」（瑞典股，没核价，不进台账）</div>
+    <span class="src">原帖：https://x.com/aleabitoreddit/status/2127512596471562497</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">05:58<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">里士满联储制造业调查的支付价格分项，11 月升 0.5 个百分点到年化 7.6%，2023 年 2 月以来最高、连续 4 个月加速。（没核；这个调查一般在当月第四个周二发，可能是 11/24 的数）</div>
+    <div class="shots solo"><a href="media/20261201/d20bdcdc5d7a64da.jpg"><img src="media/20261201/d20bdcdc5d7a64da.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYQaORWsAAiym7.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYQaORWsAAiym7.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127522661966229863</span>
+  </div>
+</div>
+<div class="tw" data-kind="cramer" data-img="0" data-flag="">
+  <div class="when">06:45<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@jimcramer</span><span class="badge red">反指</span></div>
+    <div class="txt"><span class="hd">@jimcramer</span>：「今晚为 ANT 庆祝！」（ANT 盘后 104.44，比收盘 −1.9%）</div>
+    <span class="src">原帖：https://x.com/jimcramer/status/2127534395896574192</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">07:00<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">CoreWeave 又开一个表外 SPV：借 Meta 的信用评级融资，利率约是它自己垃圾债收益率的一半；同日早些时候它启动了一笔和 Meta 挂钩的 43 亿美元芯片贷款出售。（标题；CRWV 周一收 47.96，+8.63%）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127538276051341497</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">07:12<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">Anthropic 回应：发布的是一组格密码学理论论文，结果「对今天的安全系统没有现实影响」；其中一篇给出的算法，在理论上、在量子计算机上渐近地解决了 ML-KEM 和 ML-DSA 两个后量子标准背后的部分数学问题；「我们仍认为 ML-KEM、ML-DSA 是强算法」。同一分钟 The Information：OpenAI 限制破解加密方向的研究。（这次的论文网上没搜到；查到 7 月 Anthropic 发过格签名方案 HAWK 的类似论文，当时也说不影响已部署系统）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127541369312796923</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">07:20<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">报道：内塔尼亚胡为打击伊朗去求对手背书，特朗普在踩刹车。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127543305546125388</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">07:38<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@markminervini</span><span class="badge blue">宏观</span></div>
+    <div class="txt"><span class="hd">@markminervini</span>：见顶的时候，远期市盈率、PEG 这类指标会骗人——它们是估计值，推动股价的是预期修正，而修正通常落后于价格；多年上修之后，下修会严重滞后。</div>
+    <span class="src">原帖：https://x.com/markminervini/status/2127547846517776551</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">07:57<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">高收益信用风险继续上升：CCC 及以下评级美国公司债的有效收益率升到 18.7%，2020 年 4 月以来最高（2020 年 3–4 月以外是 2016 年 3 月以来最高）。（没核）</div>
+    <div class="shots solo"><a href="media/20261201/151dbd361753f926.jpg"><img src="media/20261201/151dbd361753f926.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://pbs.twimg.com/media/HYYUCEtXwAAwujr.jpg?name=medium';this.closest('a').href='https://pbs.twimg.com/media/HYYUCEtXwAAwujr.jpg?name=medium'"></a></div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127552735553978816</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">08:00<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">霍尔木兹海峡：美军打击一艘伊朗革命卫队布雷船，同时又有油轮爆炸。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127553403010093077</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">08:41<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">比特币在「AI 破解加密」恐慌里一度跌到 5.8 万美元，Anthropic 放出论文后才知道什么都没被破解（美东 18:13 zerohedge：比特币跳涨）。（价格没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127563691306496248</span>
+  </div>
+</div>
+<div class="tw" data-kind="other" data-img="0" data-flag="">
+  <div class="when">08:50<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@RichardMoglen</span><span class="badge blue">其他</span></div>
+    <div class="txt"><span class="hd">@RichardMoglen</span> 转发「RBRK 双超预期＋上调指引，盘后却 −15%」（原帖说网安几乎是唯一的成长主题）：「看明天这个主题怎么反应。」（RBRK 常规收 116.73，+3.40%；盘后 98.97，−15.2%）</div>
+    <span class="src">原帖：https://x.com/RichardMoglen/status/2127566049180885490</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="0" data-flag="">
+  <div class="when">09:20<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@zerohedge</span><span class="badge blue">宏观</span></div>
+    <div class="txt">美国企业正在拿到数十亿美元的特朗普关税退款。（标题，没核）</div>
+    <span class="src">原帖：https://x.com/zerohedge/status/2127573506367922271</span>
+  </div>
+</div>
+<div class="tw" data-kind="macro" data-img="1" data-flag="">
+  <div class="when">09:30<i>12-01</i></div>
+  <div class="body">
+    <div class="meta"><span class="who">@KobeissiLetter</span><span class="badge blue">宏观</span></div>
+    <div class="txt">三季度「对国内私人买家的实际最终销售」年化 +5.8%，2021 年二季度以来最强——他说美国经济仍然很有韧性。（没核）</div>
+    <div class="shots solo"><a href="https://pbs.twimg.com/media/HYImC-TXsAAaGP-.jpg?name=medium"><img src="https://pbs.twimg.com/media/HYImC-TXsAAaGP-.jpg?name=medium" alt="" loading="lazy"></a></div><div class="miss">1 张图没抓下来（X 侧失效或超时），原帖里还能看</div><span class="src">原帖：https://x.com/KobeissiLetter/status/2127576034480648386</span>
+  </div>
+</div><div class="cover"><div>NickTimiraos · 无更新</div><div>OliverKell_ · 无更新</div></div><div class="callout"><b>宏观小结</b><br><b>① 大科技独涨、广度是负的。</b>美东周一纳指和标普收涨，等权和小盘收跌，收盘前几分钟又跳了一次水；VIX 收 21.96、−7.8%。Minervini、Deemer 都把这当成「低参与」的反弹，ohiain 全现金。<br><b>② AI 安全叙事反过来推了网安。</b>Anthropic 推迟下一代模型、又传出「破解抗量子加密」，网安全组大涨（Cramer、Moglen、bluechipdaily、Leif 都在说网安）；晚间 Anthropic 澄清只是理论论文。盘后 RBRK 双超却大跌，是这个主题的第一道考验。<br><b>③ AI 基建的成本端在松动。</b>GPU 多年租约降价、TPU 和 Rubin 的整站成本对比，两条都没核上原文；英伟达这边是董事会改组、合规向黄仁勋汇报、周二作证。<br><b>④ 宏观数据偏热、加息预期没退。</b>芝加哥 PMI 超预期，12 月加息被定满；大摩 Wilson 和 Ackman 都押「加息之后放行」。</div><div class="note" style="margin-top:8px"><b>窗口</b>：11/30 01:40 – 12/01 01:40 UTC（美东周日 20:40 → 周一 20:40）。起点接 11/30 那轮的窗口终点（不是 --status 报的 01:05）。定时轮（9:30 SGT），Claude in Chrome 已登录、标签可见，扩展全程没断，搜索没被限流。整个美东周一常规时段和盘后都在本轮里。<br><b>采集</b>：15 个号「主页 ∪ 搜索」都跑了；315 条全在窗口内（snowflake 反解，oob=0），留 79 条。逐小时直方图没有空洞：最稀的是 06–09 UTC（美东凌晨 1–4 点）每小时 1–2 条，19 UTC 最多（38 条）。本轮 kind=stock 4 条（单只 OKTA、PANW 由同步写台账；bluechipdaily 和 ohiain 各一条 4 只名单，手工拆进台账）。<br><b>逐号覆盖（主页 → 并上搜索）</b>：zerohedge 106 → 106（搜索切 3 段，各 13/49/43 条、0 新增，主页已完整）；unusual_whales 43 → 55（搜索 3 段补 7/0/5；05:01–11:37 UTC 两边都没有，又定向补搜 05:00–11:40 一次仍是 2 条边界帖＝美东凌晨真没发）；KobeissiLetter 16 → 16（两边一致）；RichardMoglen 13 → 40、ohiain 10 → 26、bluechipdaily 7 → 17、StockMarketNerd 3 → 16、aleabitoreddit 7 → 15、LeifSoreide 2 → 6、markminervini 4 → 7（差额主要是回复帖）；WalterDeemer 3 → 3、jimcramer 2 → 2、earnings_guy 6 → 6（两边一致）。<br><b>真零的号</b>：<span class="hd">@NickTimiraos</span>（主页 reload 后最新仍是 11/27 21:23 UTC，搜索空结果页；同批 Kobeissi 有 16 条）、<span class="hd">@OliverKell_</span>（reload 后最新 11/27 17:59，搜索空；同批 bluechipdaily 有 17 条）。<br><b>价格口径</b>：条目里的收盘价都是美东周一 11/30 常规收盘（moomoo 日线，收盘 5 小时后取）；「盘后」是 moomoo 快照的 after_price（20:00 收）；盘中、盘前时点用 moomoo 15 分钟线（含盘前盘后）；指数（综指、标普、纳指 100、道指、VIX）用长桥 SDK 日线（NoAdjust）；「从 11 月低点」用 moomoo 前复权日线。<br><b>核上</b>：纳指综指 +1.45%、距 11/20 低点 +8.7%（Kobeissi 说 +1.5%、+9%）；SPY 缺口当天补上、QQQ 没补（Deemer）；收盘前几分钟的跳水（zerohedge）；MU 从 11/25 低点 +26.0%（uw）；ANT 收在上市以来最高；Kobeissi「11 月低点以来」那张表是盘中口径（SNDK 的 41% 等于当天盘中最高）；BE 在 SpaceX 燃料电池消息出来前后的走法；RBRK 盘后 −15.2%；HOOD 盘后 +3.9%；芝加哥 PMI 前值 55.3 和发布日；2026 年 6 家银行倒闭、最近一家 9/25。<br><b>没核上</b>：卫报「Anthropic 破解抗量子加密」原文和 Anthropic 这次的论文（只查到 7 月 HAWK 那组）；比特币 5.8 万；特朗普「贝比·鲁斯」原话；WSJ 的 SpaceX—特斯拉报道（只查到 11/12 彭博）；Kobeissi 说的 TSLA「盘前 +6%」（盘前最高只 +4.6%）；The Information 的 GPU 多年租约降 30–40%；Robinhood「1 月」起周末交易（路透只说明年）；大摩 Wilson 这次的原文；特朗普指控商务部造假增长数据；芝加哥 PMI 57.4、德国 CPI、韩股 +6%、12 月加息概率、CCC 收益率、国债平均利率、里士满联储支付价格（发布日也可能是 11/24）、三季度私人投资和最终销售——都只有帖子本身。<br><b>剔除（逐号）</b>：<br>· zerohedge 106 → 31：社会/政治/文化类文章约 40 条（巴基斯坦出兵、魁北克、波兰、英国移民酒店、勒庞、乌克兰激光、地震、加州风暴、移民案、爱泼斯坦、福特广告等）；同题合并 15 条（韩元救市并进隔夜要闻、西班牙两条留一条、盘前异动和期货标题、Anthropic 停训的三条评论、英伟达合规两条留一条、董事会两条留一条、伊拉克否认并进前一条、CoreWeave 43 亿贷款并进 SPV 那条、Wilson、众议院情报委员会、Anthropic 回应后的 4 条跟帖）；只有标题、没有市场数据的文章 14 条（Whalen、波动率重定价、AI 信用没反弹、亚马逊烧钱、核电地图、Goldman 伦敦台、11 月复盘、30 张图、网络星期一、谷歌设置、Polymarket、Netflix、苹果 Siri 新闻合作等）；「本周大事」那两条 11/30 页已有同样的日程；20:38「黄仁勋那一招失败了」内容全在图里，正文只有一句。<br>· unusual_whales 55 → 15：网络星期一促销 4 条＋直播 2 条＋自家交易日志 1 条（广告）；前几页已收过的「Read more」重发 5 条（中国车禁令 11/28、华为算力不到 4% 11/28、GTA VI 4700 万份 11/27、华为存储芯片 11/27、美联储 AI 循环融资＝11/13 金融稳定报告、11/26 页已收）；社会调查和与市场无关的 19 条；同题 8 条（Anthropic 推迟训练、英伟达董事会、特朗普新芯片、英伟达防走私、卫报两条——23:40 那条已在 Anthropic 自己澄清之后、Polymarket、特朗普「造假数据」两条留一条）；11:37 Axios「AI 已破解危险数学秘密」的传闻是这条线最早的风声，后面路透、卫报、Anthropic 回应都在，不单列。options-flow 本轮没有扫单类，只有 NVDA/ANT 的 gamma 和 MU 的 IV 三条，都留了。<br>· KobeissiLetter 16 → 12：TSLA「盘前 +6%」并进 WSJ 那条（数没对上）；13:25 英伟达「现在拥有的 4 件事」是已知事项的汇总；英伟达董事会、ANT +10% 两条和别的号同题，并进去了。<br>· bluechipdaily 17 → 3：自己的 UMICH 评论（引自己的帖）、两条 SNDK「我 9 天前就告诉会员」的回顾、问图表平台，其余 10 条是问候和回复。<br>· WalterDeemer 3 → 2：「SPY 缺口补了、QQQ 没补」并进缺口那条。<br>· RichardMoglen 40 → 3：约 30 条是 Deepvue 演示、功能和产品回复，另有问候、转 Schwager 新书、「网安在网络星期一走得好」（并进主题那条）。<br>· ohiain 26 → 3：两条订阅者专享（「Focus List + Morning Commentary」「Midday checkup」，浏览器单条页也只有第一句：后者是「网安今天赢了」）、订阅价格那条、「目前全现金」（写进两条点名的括号里）、作息和 YouTube 计划、其余是回复。<br>· aleabitoreddit 15 → 1：Sivers 财报的另 5 条都并进他的总结帖；05:01 中文 RSA 传闻玩笑（马斯克那句并进 zerohedge 德国调查那条）；两条中文回复（等光通信和存储持仓回暖，没有新点名）；英伟达董事会俏皮话；CPO 激光价格回复；两条玩笑；22:12 ANT 加密那条同题。<br>· markminervini 7 → 2：「坐着不动的能力」（引自己）、一条带官网链接的宣传、3 条回复。<br>· LeifSoreide 6 → 2：6 小时课程回复、3 条回复/问候。<br>· earnings_guy 6 → 2：两张预期卡、两张图形回顾（按规矩只收结果卡）。<br>· StockMarketNerd 16 → 1：GOOGL Neon 模型的看法（按规矩这个号只收结果卡和汇总表）、Dario「喊暂停」的俏皮话、其余是回复；RBRK 那条把他自己的回复（买方预期更高）写进去了。<br>· jimcramer 2 → 2。<br><b>补录 chip</b>：窗口正好 24 小时，最早一条（01:43 UTC）到 run_at 的滞后不到 24 小时，按设计不会有「补录」chip（渲染后已 grep 核对）。</div></section>
+<div class="note" style="margin-top:18px">账号池（15）：KobeissiLetter · LeifSoreide · NickTimiraos · OliverKell_ · RichardMoglen · StockMarketNerd · WalterDeemer · aleabitoreddit · bluechipdaily · earnings_guy · jimcramer · markminervini · ohiain · unusual_whales · zerohedge</div>
+</div>
+<div id="lb"><img alt=""></div>
+<script>
+(function(){
+  var lb=document.getElementById('lb'), im=lb.querySelector('img');
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('.shots a');
+    if(a){e.preventDefault();im.src=a.getAttribute('href');lb.classList.add('on');return;}
+    if(e.target.closest('#lb')){lb.classList.remove('on');im.src='';}
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){lb.classList.remove('on');im.src='';}
+  });
+  var btns=[].slice.call(document.querySelectorAll('.filters button'));
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    btns.forEach(function(x){x.classList.remove('on')}); b.classList.add('on');
+    var f=b.dataset.f;
+    [].forEach.call(document.querySelectorAll('.tw'),function(el){
+      var ok = f==='all' ? true
+             : f==='img' ? el.dataset.img==='1'
+             : f==='hot' ? el.dataset.flag==='hot'
+             : el.dataset.kind===f;
+      el.style.display = ok ? '' : 'none';
+    });
+    [].forEach.call(document.querySelectorAll('.run'),function(r){
+      var vis=[].slice.call(r.querySelectorAll('.tw')).some(function(el){
+        return el.style.display!=='none';});
+      r.style.display = vis ? '' : 'none';
+    });
+  })});
+})();
+</script>
