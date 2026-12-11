@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期权流分析报告 - 2026-12-11</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card-bg: #1a2129;
+    --border: #2a333d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --blue: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; margin: 0; padding: 24px; line-height: 1.5; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .subtitle { color: var(--text-dim); font-size: 13px; margin-bottom: 20px; }
+  .table-wrap { overflow-x: auto; margin-bottom: 28px; }
+  table.overview { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 13px; }
+  table.overview th, table.overview td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  table.overview th { background: var(--card-bg); color: var(--text-dim); font-weight: 600; font-size: 11px; letter-spacing: 0.3px; }
+  table.overview td.ticker { font-weight: 700; text-align: left; }
+  .up { color: var(--green); font-size: 11px; }
+  .down { color: var(--red); font-size: 11px; }
+  .dim { color: var(--text-dim); font-size: 11px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .tag-pos { background: rgba(248,81,73,0.15); color: var(--red); }
+  .tag-neg { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--yellow); }
+  .tag-neutral { background: rgba(139,148,158,0.15); color: var(--text-dim); }
+  .verdict { background: rgba(88,166,255,0.08); border: 1px solid rgba(88,166,255,0.3); border-radius: 8px; padding: 14px 18px 6px; font-size: 13.5px; margin-bottom: 24px; }
+  .verdict h2 { font-size: 15px; margin: 0 0 8px; color: var(--blue); }
+  .verdict ul { margin: 0; padding-left: 18px; }
+  .verdict li { margin-bottom: 8px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; }
+  .card.flagged { border-color: rgba(248,81,73,0.5); }
+  .card h2 { font-size: 17px; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card h2 .price { font-size: 13px; color: var(--text-dim); font-weight: 400; text-align: right; }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 13px; margin-bottom: 14px; }
+  .metric-label { color: var(--text-dim); }
+  .metric-value { font-weight: 600; text-align: right; }
+  .gamma-bar { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--green) 0%, var(--border) 50%, var(--red) 100%); margin: 10px 0 6px 0; }
+  .gamma-marker { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--text); }
+  .gamma-caption { font-size: 11px; color: var(--text-dim); display: flex; justify-content: space-between; }
+  .notes { font-size: 13px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .notes div { margin-bottom: 4px; }
+  .notes b { color: var(--text-dim); font-weight: 600; margin-right: 6px; }
+  .flag-note { font-size: 12px; color: var(--yellow); background: rgba(210,153,34,0.08); border: 1px solid rgba(210,153,34,0.3); border-radius: 6px; padding: 8px 10px; margin-top: 10px; }
+  .method { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px 6px; font-size: 13px; margin-top: 8px; }
+  .method h2 { font-size: 15px; margin: 0 0 8px; }
+  .method ol { margin: 0; padding-left: 20px; }
+  .method li { margin-bottom: 8px; }
+  code { font-size: 12px; color: var(--blue); }
+  footer { color: var(--text-dim); font-size: 11px; margin-top: 32px; border-top: 1px solid var(--border); padding-top: 12px; }
+  @media (max-width: 760px) { body { padding: 16px; } .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>期权流分析报告</h1>
+  <div class="subtitle">数据日期：2026-12-11（周五，周度到期）｜ 标的池：AMZN · SPY · QQQ · HOOD · COIN ｜ 数据来源：moomoo API（本地 OpenD）——全链 Gamma Flip / Call-Put Wall、12/11 单档 Max Pain / Gamma 峰 / 预期波幅、P/C、IV 全部用 moomoo 持仓量自算，收盘价另用长桥日线交叉核对；CTA 用日线现算；闸门（20MA±1ATR）取自 12/11 早上盘后定时取数的 cache，另用长桥日线现算逐位对照一致（见口径说明 5） ｜ 价格：12/10 收盘（周四）；持仓量：前一天收盘（12/09，见口径说明 6）；取数时间美东 2026-12-10 21:32–21:36</div>
+
+  <div class="verdict">
+    <h2>今日判断</h2>
+    <ul>
+      <li><b>周四（12/10）五只全跌，都收在当天区间的下沿</b>：SPY 低开 0.94%，跌 2.93%，收 703.50（在当天区间的 3%）；QQQ 跌 3.23%（收在 4%）。
+          个股：AMZN 跌 2.97% · HOOD 跌 6.93% · COIN 跌 6.33%（收在当天区间的 21%，五只里最高）。
+          <b>这页的数据里没有催化剂，不写原因。</b>
+          下面每只的预期波幅是 12/10 收盘的期权价 —— <b>幅度可以参考，方向没有信息</b>。</li>
+      <li><b>闸门一天从中性翻到偏空</b>：VOO / QQQ / IWM 在 12/10 同一天收盘跌破防守线；按今天的预期波幅，三只凑不齐一起收回去（见下一节）。</li>
+      <li><b>SPY / QQQ 进了深度负 Gamma —— 和上一期差别最大的一条</b>：SPY 翻转点 <b>733.30</b> 在现价上方 4.24%，现价处 GEX −123.6 亿；
+          QQQ 翻转点 <b>663.30</b> 在现价上方 4.85%，GEX −65.3 亿。
+          上一期（12/04）两只都踩在翻转点上（过渡区，GEX −6.8 亿 / +5.8 亿）。
+          负 Gamma 下做市商顺着价格方向对冲 —— <b>往哪边走都放大，不是只助跌</b>；两只的翻转点今天都在射程外。
+          IV 25.9% / 34.2% 仍低于 HV30 27.5% / 41.4%（最近 30 天实际走出来的波动比期权定的还大）；
+          IV Rank 57.2% / 62.6%，比上一期高了 35.4 / 27.8 个百分点。</li>
+      <li><b>SPY 今天的射程是 ±1.30%（694.35–712.65），脚下 700 是最重的一条线</b>：
+          700 ＝ Put Wall ＝ 当天最大的 put 峰（现价下方 0.50%），旁边 703（当天第四大 put 峰，下方 0.07%）；
+          头顶 705（当天第二大 call 峰 ＝ 第二大 put 峰，上方 0.21%）、710（当天最大的 call 峰，上方 0.92%），四条都在射程内。
+          <b>收盘跌破 700 ＝ Put Wall 丢掉</b>，再往下到预期下沿 694.35 没有排进前四的当天峰；CTA 252 日线 680.21（下方 3.31%）在射程外。
+          头顶 SPY 自己的闸门防守线 714.67（上方 1.59%）在预期上沿 712.65 外面；720（±20档 Max Pain ＝ 当天第四大 call 峰）、全链 Max Pain 729、翻转点 733.30 更远。</li>
+      <li><b>QQQ 的 Put Wall 640 已经到了头顶；射程 ±1.85%（620.90–644.30）</b>：
+          头顶从近到远 —— 635（当天第三大 put 峰，上方 0.38%）、<b>635.82（闸门防守线，上方 0.51%）</b>、640（Put Wall ＝ 当天最大的 put 峰，上方 1.17%，已被跌穿、从脚下变成头顶），三条都在射程内；645（当天第四大 put 峰）在预期上沿外面一点。
+          <b>收盘站回 635.82 ＝ QQQ 自己回到谨慎区</b>（闸门读数要三只一起）。
+          脚下：630（当天第四大 call 峰，下方 0.41%）、<b>624.66（CTA 252 日线，下方 1.26%，射程内；收盘跌破 → 敞口 −0.08 变 −0.24）</b>；620（当天第二大 put 峰，下方 1.99%）在预期下沿外面。
+          当天最大的 call 峰 650、全链 Max Pain 655、翻转点 663.30 都在射程外。</li>
+      <li><b>到期引力在头顶、今天够不着；±20档 的 Max Pain 是窗口截断</b>：SPY 全链 Max Pain 729（上方 3.62%）、±20档 720；QQQ 全链 655（上方 3.54%）、±20档 648。
+          两只的全链最低点都落在 ±20 档窗口（665–723 / 613–653）外面 —— 大跌之后以现价为中心的 41 档覆盖不到真正的最低点，<b>以全链为准</b>，两只都在射程外。
+          负 Gamma 下做市商不会帮着把价格往 Max Pain 钉，引力读法打折；12/11 到期这一档占全部 Gamma 的 13.4%（SPY）/ 14.0%（QQQ）。</li>
+      <li><b>AMZN：还在正 Gamma，但收盘贴着 Put Wall 250，翻转点进了射程</b>：周四跌 2.97%，收 249.89，250（Put Wall ＝ 当天第二大 put 峰）在现价上方 0.04%，盘中最低 249.19。
+          翻转点 244.50 在现价下方 2.16%，刚好在预期下沿 244.34 里面（差 0.16 美元）—— <b>今天够得着，收盘跌破就转负 Gamma</b>；GEX +1.8 亿，上一期是 +5.2 亿，垫子变薄。
+          脚下 247.5（当天第四大 put 峰，下方 0.96%）、245（当天最大的 put 峰，下方 1.96%）；
+          头顶 255 ＝ Max Pain（两种算法一致）＝ 当天最大的 call 峰（上方 2.04%），贴着预期上沿 255.44；Call Wall 260（上方 4.05%）在射程外。</li>
+      <li><b>HOOD 跌回过渡区，Put Wall 到了头顶；COIN 名义上正 Gamma 但垫子很薄，今天这一档占一半</b>：
+          HOOD 跌 6.93%，收 69.20：翻转点 68.90 在现价下方 0.43%（±1% 以内），GEX 只有 +0.02 亿；
+          70 ＝ Put Wall ＝ Max Pain（两种算法一致）＝ 当天第二大 put 峰（上方 1.16%），已经在头顶、射程（66.24–72.16）内；72（当天最大的 call 峰，上方 4.05%）压在预期上沿 72.16 上；脚下 67（当天最大的 put 峰，下方 3.18%）。
+          COIN 跌 6.33%，收 100.59：翻转点 94.50（下方 6.05%）在射程外，可 GEX 只有 +0.12 亿；
+          100 ＝ Call Wall ＝ Put Wall ＝ 当天最大的 call 峰（下方 0.59%），101 是当天最大的 put 峰（上方 0.41%），97–103 整簇都在射程（96.57–104.61）内。
+          12/11 这一档占 COIN 全部 Gamma 的 50.6%，100 那堵 Call Wall 78% 来自今天到期的合约，收盘后归零。
+          COIN 的 IV Rank 67.7% 是五只里唯一比上一期低的。两只的持仓都以 call 为主（P/C OI 0.65 / 0.78），结构结论打折。</li>
+      <li>⚠️ <b>持仓量：前一天收盘（12/09）—— 周四新开、平掉的仓不在里面</b>
+          （SPY 12/11 到期的 706C 周四成交 35,630 张、持仓显示 291；712C 成交 29,822 张、持仓显示 460；
+          QQQ 636C 成交 15,494 张、持仓显示 258）。
+          影响最大的是 SPY / QQQ：墙、翻转点、Max Pain 描述的是这次下跌<b>之前</b>建好的仓位；
+          周四 12/11 这一档的成交量是持仓量的 2.32 倍（SPY）/ 1.88 倍（QQQ），当天档的价位也可能已经挪了。
+          <b>预期波幅不受影响</b>：它用的是 12/10 收盘的期权价格。</li>
+    </ul>
+  </div>
+
+  <!-- ===== 闸门 ===== -->
+  <div class="verdict" style="background:rgba(248,81,73,0.08);border-color:rgba(248,81,73,0.32)">
+    <h2>闸门位置：<span class="tag tag-pos">偏空</span></h2>
+    <ul>
+      <li><b>判定是机械的，不是观点</b>：任一指数收盘跌破防守线 → 偏空；三只全部站上进攻线 → 偏多；其余 → 中性。
+          <b>12/10 三只同一天收盘跌破防守线，读数从中性翻成偏空。</b>
+          ⚠️ 这条是<b>描述性</b>的 —— 它不预测方向，只回答一句：<b>我的立场，和价格相对这几条线的实际位置，一致吗。</b></li>
+      <li><b>一天翻过来</b>：12/09 收盘三只还在谨慎区（VOO / QQQ 从 11/27 收盘起连续 9 个收盘，IWM 从 11/25 起连续 10 个），收在防守线上方 0.87% / 2.25% / 1.99%；
+          12/10 VOO 跌 2.91%、QQQ 跌 3.23%、IWM 跌 3.05%，收在防守线下方 1.58% / 0.51% / 0.67%。
+          上一期（12/04，口径 12/03）读数是中性。</li>
+      <li><b>回到中性今天够不着</b>：要三只全部收回防守线上方。QQQ 的 635.82 在现价上方 0.51%，QQQ 今天的预期上沿是上方 1.85% —— <b>射程内</b>；
+          同口径看 SPY 自己的防守线 714.67 在现价上方 1.59%，SPY 今天的预期上沿只有上方 1.30% —— <b>射程外</b>
+          （VOO 的防守线 657.08 同样在现价上方 1.60%）。按今天的预期波幅，三只凑不齐。
+          <b>QQQ 单独收回防守线不改读数</b>，只是它自己从降级区回到谨慎区。</li>
+      <li><b>进攻线更远</b>：VOO / QQQ / IWM 的进攻线在现价上方 5.33% / 6.18% / 4.59%，三只离防守线都比离进攻线近得多。</li>
+      <li>IWM 防守线 265.91 在现价上方 0.67%。这一页没有 IWM 的期权数据，<b>不判断今天够不够得着</b>。
+          CTA（教学模型，只算 SPY / QQQ）：两只都是 空/空/多，敞口 −0.12 / −0.08；最近的触发位是脚下的 252 日线 680.21 / 624.66
+          （现价下方 3.31% / 1.26%）—— QQQ 的在射程内，收盘跌破 → 敞口 −0.24（三个信号全空）；SPY 的在射程外。
+          21 日线 759.81 / 690.38 已经在现价上方 8.00% / 9.13%。</li>
+    </ul>
+  </div>
+
+  <div class="table-wrap">
+  <table class="overview" style="min-width:880px">
+    <thead>
+      <tr>
+        <th>标的</th><th>12/10 收盘</th>
+        <th>进攻线<br><span class="dim">20MA+1ATR</span></th>
+        <th>防守线<br><span class="dim">20MA−1ATR</span></th>
+        <th>状态</th><th>距进攻</th><th>距防守</th>
+        <th>12/09 是什么<br><span class="dim">（对照）</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="ticker">VOO</td><td>646.73</td><td>681.20</td><td><b>657.08</b></td><td><span class="tag tag-pos">降级区</span></td><td class="down">−5.06%</td><td class="down"><b>−1.58%</b></td><td class="dim">谨慎区 +0.87%</td></tr>
+      <tr><td class="ticker">QQQ</td><td>632.60</td><td>671.68</td><td><b>635.82</b></td><td><span class="tag tag-pos">降级区</span></td><td class="down">−5.82%</td><td class="down"><b>−0.51%</b></td><td class="dim">谨慎区 +2.25%</td></tr>
+      <tr><td class="ticker">IWM</td><td>264.13</td><td>276.25</td><td><b>265.91</b></td><td><span class="tag tag-pos">降级区</span></td><td class="down">−4.39%</td><td class="down"><b>−0.67%</b></td><td class="dim">谨慎区 +1.99%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-size:14px;margin:18px 0 8px">SPY 今天的梯子<span class="dim">（黄底 ＝ 闸门线，用 SPY 自己的同口径线；标「射程外」的今天的预期波幅到不了）</span></h3>
+  <div class="table-wrap">
+  <table class="overview" style="min-width:680px">
+    <thead><tr><th>价位</th><th>是什么</th><th>说明</th><th>距现价</th></tr></thead>
+    <tbody>
+      <tr><td>759.81</td><td class="ticker">CTA 21 日线</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+8.00%</td></tr>
+      <tr><td>758.98</td><td class="ticker">CTA 63 日线</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+7.89%</td></tr>
+      <tr><td>750</td><td class="ticker">Call Wall</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+6.61%</td></tr>
+      <tr style="background:rgba(210,153,34,0.10)"><td>741.09</td><td class="ticker"><b>闸门进攻线</b></td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+5.34%</td></tr>
+      <tr><td>733.30</td><td class="ticker">Gamma Flip</td><td class="dim">正负 Gamma 的分界，现价在它下方 ＝ 负 Gamma <span class="dim">（今天射程外）</span></td><td class="up">+4.24%</td></tr>
+      <tr><td>730</td><td class="ticker">当天第三大 call 峰</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+3.77%</td></tr>
+      <tr><td>729</td><td class="ticker">Max Pain（全链）</td><td class="dim">以这个为准（±20档 被窗口截断） <span class="dim">（今天射程外）</span></td><td class="up">+3.62%</td></tr>
+      <tr><td>720</td><td class="ticker">Max Pain（±20档）/ 当天第四大 call 峰</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+2.35%</td></tr>
+      <tr style="background:rgba(210,153,34,0.10)"><td>714.67</td><td class="ticker"><b>闸门防守线</b></td><td class="dim">收盘站回 → SPY 自己回到谨慎区 <span class="dim">（今天射程外）</span></td><td class="up">+1.59%</td></tr>
+      <tr><td>712.65</td><td class="ticker">预期上沿</td><td class="dim"></td><td class="up">+1.30%</td></tr>
+      <tr><td>710</td><td class="ticker">当天 call Gamma 峰 / 当天第三大 put 峰</td><td class="dim">射程内头顶最重的一条线</td><td class="up">+0.92%</td></tr>
+      <tr><td>705</td><td class="ticker">当天第二大 call 峰 / 第二大 put 峰</td><td class="dim"></td><td class="up">+0.21%</td></tr>
+      <tr style="background:rgba(88,166,255,0.10)"><td><b>703.50</b></td><td class="ticker"><b>现价</b></td><td class="dim">12/10 收盘</td><td>—</td></tr>
+      <tr><td>703</td><td class="ticker">当天第四大 put 峰</td><td class="dim"></td><td class="down">−0.07%</td></tr>
+      <tr><td>700</td><td class="ticker">Put Wall / 当天 put Gamma 峰</td><td class="dim">射程内脚下最重的一条线，收盘跌破 ＝ Put Wall 丢掉</td><td class="down">−0.50%</td></tr>
+      <tr><td>694.35</td><td class="ticker">预期下沿</td><td class="dim"></td><td class="down">−1.30%</td></tr>
+      <tr><td>680.21</td><td class="ticker">CTA 252 日线</td><td class="dim">最近的触发位，收盘跌破 → 敞口 −0.12 变 −0.34 <span class="dim">（今天射程外）</span></td><td class="down">−3.31%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-size:14px;margin:18px 0 8px">QQQ 今天的梯子<span class="dim">（黄底 ＝ 闸门线；标「射程外」的今天的预期波幅到不了）</span></h3>
+  <div class="table-wrap">
+  <table class="overview" style="min-width:680px">
+    <thead><tr><th>价位</th><th>是什么</th><th>说明</th><th>距现价</th></tr></thead>
+    <tbody>
+      <tr><td>708.47</td><td class="ticker">CTA 63 日线</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+11.99%</td></tr>
+      <tr><td>690.38</td><td class="ticker">CTA 21 日线</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+9.13%</td></tr>
+      <tr><td>680</td><td class="ticker">Call Wall</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+7.49%</td></tr>
+      <tr style="background:rgba(210,153,34,0.10)"><td>671.68</td><td class="ticker"><b>闸门进攻线</b></td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+6.18%</td></tr>
+      <tr><td>663.30</td><td class="ticker">Gamma Flip</td><td class="dim">正负 Gamma 的分界，现价在它下方 ＝ 负 Gamma <span class="dim">（今天射程外）</span></td><td class="up">+4.85%</td></tr>
+      <tr><td>660</td><td class="ticker">当天第二大 call 峰</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+4.33%</td></tr>
+      <tr><td>655</td><td class="ticker">Max Pain（全链）/ 当天第三大 call 峰</td><td class="dim">以这个为准（±20档 被窗口截断） <span class="dim">（今天射程外）</span></td><td class="up">+3.54%</td></tr>
+      <tr><td>650</td><td class="ticker">当天 call Gamma 峰</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+2.75%</td></tr>
+      <tr><td>648</td><td class="ticker">Max Pain（±20档）</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+2.43%</td></tr>
+      <tr><td>645</td><td class="ticker">当天第四大 put 峰</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="up">+1.96%</td></tr>
+      <tr><td>644.30</td><td class="ticker">预期上沿</td><td class="dim"></td><td class="up">+1.85%</td></tr>
+      <tr><td>640</td><td class="ticker">Put Wall / 当天 put Gamma 峰</td><td class="dim">已被跌穿，从脚下变成头顶</td><td class="up">+1.17%</td></tr>
+      <tr style="background:rgba(210,153,34,0.10)"><td>635.82</td><td class="ticker"><b>闸门防守线</b></td><td class="dim">收盘站回 → QQQ 自己回到谨慎区</td><td class="up">+0.51%</td></tr>
+      <tr><td>635</td><td class="ticker">当天第三大 put 峰</td><td class="dim"></td><td class="up">+0.38%</td></tr>
+      <tr style="background:rgba(88,166,255,0.10)"><td><b>632.60</b></td><td class="ticker"><b>现价</b></td><td class="dim">12/10 收盘</td><td>—</td></tr>
+      <tr><td>630</td><td class="ticker">当天第四大 call 峰</td><td class="dim"></td><td class="down">−0.41%</td></tr>
+      <tr><td>624.66</td><td class="ticker">CTA 252 日线</td><td class="dim">最近的触发位，收盘跌破 → 敞口 −0.08 变 −0.24</td><td class="down">−1.26%</td></tr>
+      <tr><td>620.90</td><td class="ticker">预期下沿</td><td class="dim"></td><td class="down">−1.85%</td></tr>
+      <tr><td>620</td><td class="ticker">当天第二大 put 峰</td><td class="dim"><span class="dim">（今天射程外）</span></td><td class="down">−1.99%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="table-wrap">
+  <table class="overview">
+    <thead>
+      <tr>
+        <th>标的</th><th>12/10 收盘</th><th>Max Pain（全链 / ±20档）</th><th>现价偏离</th>
+        <th>Call Wall</th><th>Put Wall</th><th>Gamma Flip</th><th>12/11 Gamma 峰</th>
+        <th>预期波幅</th><th>P/C Vol</th><th>P/C OI</th><th>IV Rank</th><th>Gamma 环境</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="ticker">AMZN</td><td>249.89 <span class="down">−2.97%</span></td>
+        <td>255</td><td><span class="tag tag-warn">−2.00%</span></td>
+        <td>260</td><td>250</td><td>244.50</td><td>call 255 / put 245</td>
+        <td>±2.22%</td><td>0.71</td><td>0.76</td><td>48.6%</td>
+        <td><span class="tag tag-pos">正Gamma(抑制)</span></td>
+      </tr>
+      <tr>
+        <td class="ticker">SPY</td><td>703.50 <span class="down">−2.93%</span></td>
+        <td>729 / 720</td><td><span class="tag tag-warn">−3.50% / −2.29%</span></td>
+        <td>750</td><td>700</td><td>733.30</td><td>call 710 / put 700</td>
+        <td>±1.30%</td><td>1.12</td><td>1.48</td><td>57.2%</td>
+        <td><span class="tag tag-neg">负Gamma(放大)</span></td>
+      </tr>
+      <tr>
+        <td class="ticker">QQQ</td><td>632.60 <span class="down">−3.23%</span></td>
+        <td>655 / 648</td><td><span class="tag tag-warn">−3.42% / −2.38%</span></td>
+        <td>680</td><td>640</td><td>663.30</td><td>call 650 / put 640</td>
+        <td>±1.85%</td><td>0.93</td><td>1.16</td><td>62.6%</td>
+        <td><span class="tag tag-neg">负Gamma(放大)</span></td>
+      </tr>
+      <tr>
+        <td class="ticker">HOOD</td><td>69.20 <span class="down">−6.93%</span></td>
+        <td>70</td><td><span class="tag tag-warn">−1.14%</span></td>
+        <td>75</td><td>70</td><td>68.90</td><td>call 72 / put 67</td>
+        <td>±4.28%</td><td>0.85</td><td>0.65</td><td>51.4%</td>
+        <td><span class="tag tag-warn">过渡区(±1%内)</span></td>
+      </tr>
+      <tr>
+        <td class="ticker">COIN</td><td>100.59 <span class="down">−6.33%</span></td>
+        <td>97</td><td><span class="tag tag-warn">+3.70%</span></td>
+        <td>100</td><td>100</td><td>94.50</td><td>call 100 / put 101</td>
+        <td>±4.00%</td><td>1.42</td><td>0.78</td><td>67.7%</td>
+        <td><span class="tag tag-pos">正Gamma(抑制)</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="cards">
+
+    <div class="card">
+      <h2>AMZN <span class="price">收 249.89 · −2.97%</span></h2>
+      <div class="metric-grid">
+        <div class="metric-label">Max Pain（12/11 档）</div><div class="metric-value">255（两种算法一致）</div>
+        <div class="metric-label">Gamma Flip Point</div><div class="metric-value">244.50（在现价下方 2.16%）</div>
+        <div class="metric-label">Call Wall / Put Wall</div><div class="metric-value">260 / 250</div>
+        <div class="metric-label">12/11 Gamma 峰</div><div class="metric-value">call 255 / put 245</div>
+        <div class="metric-label">预期波幅（12/11）</div><div class="metric-value">±2.22% → 244.34–255.44</div>
+        <div class="metric-label">P/C Vol / OI</div><div class="metric-value">0.71 / 0.76</div>
+        <div class="metric-label">IV Rank</div><div class="metric-value">48.6%（IV 39.5%，HV30 38.8%）</div>
+      </div>
+      <div class="gamma-bar"><div class="gamma-marker" style="left:71%;"></div></div>
+      <div class="gamma-caption"><span>负Gamma(放大)</span><span>Flip 244.50</span><span>正Gamma(抑制)</span></div>
+      <div class="flag-note"><b>正 Gamma，但收盘贴着 Put Wall 250，翻转点 244.50 今天够得着</b>：翻转点在现价下方 2.16%，刚好在预期下沿 244.34 里面（差 0.16 美元）—— <b>收盘跌破就转负 Gamma</b>；GEX +1.8 亿（上一期 +5.2 亿），做市商仍在反向对冲、压波动，但垫子比上一期薄。250 ＝ Put Wall ＝ 当天第二大 put 峰（现价上方 0.04%），周四收盘压在它下面一点，盘中最低 249.19（现价下方 0.28%）。脚下：247.5（当天第四大 put 峰，下方 0.96%）、245（当天最大的 put 峰，下方 1.96%）、翻转点 244.50，都在射程（244.34–255.44）内。头顶：255 ＝ Max Pain（两种算法一致）＝ 当天最大的 call 峰 ＝ 当天第三大 put 峰（上方 2.04%），贴着预期上沿 255.44；257.5（当天第三大 call 峰，上方 3.05%）和 Call Wall 260 ＝ 当天第二大 call 峰（上方 4.05%）在射程外 —— 全链里 260 这堵墙有 40% 来自 12/18 那一档。IV 39.5% 略高于 HV30 38.8%，IV Rank 48.6%，比上一期高；P/C Vol 0.71，周四成交偏 call。12/10 盘后到今天没有财报。</div>
+      <div class="notes">
+        <div><b>Entry</b>收盘站回 250（Put Wall ＋ 当天第二大 put 峰，上方 0.04%）才算把墙守住；正 Gamma 这层垫子靠的是翻转点 244.50 不破</div>
+        <div><b>Stop</b>收盘跌破 244.50（翻转点，射程内）＝ 转负 Gamma / 244.34（预期下沿）</div>
+        <div><b>Target</b>255（Max Pain ＋ 当天最大 call 峰，上方 2.04%）/ 255.44（预期上沿）；260（Call Wall）今天射程外</div>
+      </div>
+    </div>
+
+    <div class="card flagged">
+      <h2>SPY <span class="price">收 703.50 · −2.93%</span></h2>
+      <div class="metric-grid">
+        <div class="metric-label">Max Pain（12/11 档）</div><div class="metric-value">全链 729 / ±20档 720（全链最低点在 ±20 窗口外，以全链为准）</div>
+        <div class="metric-label">Gamma Flip Point</div><div class="metric-value">733.30（在现价上方 4.24%）</div>
+        <div class="metric-label">Call Wall / Put Wall</div><div class="metric-value">750 / 700</div>
+        <div class="metric-label">12/11 Gamma 峰</div><div class="metric-value">call 710 / put 700</div>
+        <div class="metric-label">预期波幅（12/11）</div><div class="metric-value">±1.30% → 694.35–712.65</div>
+        <div class="metric-label">CTA</div><div class="metric-value">空/空/多，敞口 −0.12</div>
+        <div class="metric-label">CTA 最近触发位</div><div class="metric-value">680.21（252 日线，现价下方 3.31%，收盘跌破 → −0.34）</div>
+        <div class="metric-label">P/C Vol / OI</div><div class="metric-value">1.12 / 1.48</div>
+        <div class="metric-label">IV Rank</div><div class="metric-value">57.2%（IV 25.9%，HV30 27.5%）</div>
+      </div>
+      <div class="gamma-bar"><div class="gamma-marker" style="left:12%;"></div></div>
+      <div class="gamma-caption"><span>负Gamma(放大)</span><span>Flip 733.30</span><span>正Gamma(抑制)</span></div>
+      <div class="flag-note">🔴 <b>深度负 Gamma，脚下 700 是射程内最重的一条线</b>：翻转点 733.30 在现价上方 4.24%，GEX −123.6 亿（上一期 −6.8 亿）—— 做市商顺着价格方向对冲，往哪边走都放大；翻转点今天射程外。射程 694.35–712.65（±1.30%）里从上到下：710（当天最大的 call 峰 ＝ 第三大 put 峰，上方 0.92%）、705（当天第二大 call 峰 ＝ 第二大 put 峰，上方 0.21%）、703（当天第四大 put 峰，下方 0.07%）、<b>700（Put Wall ＝ 当天最大的 put 峰，下方 0.50%）</b>。700 下面到预期下沿没有排进前四的当天峰，CTA 252 日线 680.21（下方 3.31%）在射程外。射程外的头顶：闸门防守线 714.67（上方 1.59%）、720（±20档 Max Pain ＝ 当天第四大 call 峰，上方 2.35%）、全链 Max Pain 729（上方 3.62%）、730（当天第三大 call 峰）、翻转点、闸门进攻线 741.09、Call Wall 750（上方 6.61%）。Max Pain 两种算法差 9 个点：全链最低点 729 落在 ±20 档窗口（665–723）外面，±20档 的 720 是窗口截断（那个价位的总赔付比全链最低点高 19.7%），以全链为准；负 Gamma 下引力读法打折。12/11 这一档占 SPY 全部 Gamma 的 13.4%，下周一（12/14）那一档 2.4% —— 今天收盘后翻转点和墙要重算。P/C OI 1.48 是指数对冲常态，情绪权重低。IV 25.9% 低于 HV30 27.5%；IV Rank 57.2%。</div>
+      <div class="notes">
+        <div><b>Entry</b>收盘守住 700（Put Wall ＋ 当天最大 put 峰，下方 0.50%）；收回防守线 714.67 今天射程外</div>
+        <div><b>Stop</b>收盘跌破 700 ＝ Put Wall 丢掉 / 694.35（预期下沿）—— 中间没有前四大的当天峰</div>
+        <div><b>Target</b>705 / 710（当天最大 call 峰，上方 0.92%）/ 712.65（预期上沿）</div>
+      </div>
+    </div>
+
+    <div class="card flagged">
+      <h2>QQQ <span class="price">收 632.60 · −3.23%</span></h2>
+      <div class="metric-grid">
+        <div class="metric-label">Max Pain（12/11 档）</div><div class="metric-value">全链 655 / ±20档 648（全链最低点在 ±20 窗口外，以全链为准）</div>
+        <div class="metric-label">Gamma Flip Point</div><div class="metric-value">663.30（在现价上方 4.85%）</div>
+        <div class="metric-label">Call Wall / Put Wall</div><div class="metric-value">680 / 640</div>
+        <div class="metric-label">12/11 Gamma 峰</div><div class="metric-value">call 650 / put 640</div>
+        <div class="metric-label">预期波幅（12/11）</div><div class="metric-value">±1.85% → 620.90–644.30</div>
+        <div class="metric-label">CTA</div><div class="metric-value">空/空/多，敞口 −0.08</div>
+        <div class="metric-label">CTA 最近触发位</div><div class="metric-value">624.66（252 日线，现价下方 1.26%，收盘跌破 → −0.24）</div>
+        <div class="metric-label">P/C Vol / OI</div><div class="metric-value">0.93 / 1.16</div>
+        <div class="metric-label">IV Rank</div><div class="metric-value">62.6%（IV 34.2%，HV30 41.4%）</div>
+      </div>
+      <div class="gamma-bar"><div class="gamma-marker" style="left:7%;"></div></div>
+      <div class="gamma-caption"><span>负Gamma(放大)</span><span>Flip 663.30</span><span>正Gamma(抑制)</span></div>
+      <div class="flag-note">🔴 <b>深度负 Gamma，Put Wall 640 已被跌穿、到了头顶</b>：翻转点 663.30 在现价上方 4.85%，GEX −65.3 亿（上一期 +5.8 亿，当时刚站在翻转点上方）—— 做市商顺着价格方向对冲，往哪边走都放大；翻转点今天射程外。射程 620.90–644.30 里的头顶：635（当天第三大 put 峰，上方 0.38%）、<b>635.82（闸门防守线，上方 0.51%，收盘站回 ＝ QQQ 回到谨慎区）</b>、640（Put Wall ＝ 当天最大的 put 峰，上方 1.17%）；645（当天第四大 put 峰，上方 1.96%）刚好在上沿外面。脚下：630（当天第四大 call 峰，下方 0.41%）、<b>624.66（CTA 252 日线，下方 1.26%，收盘跌破 → 敞口 −0.08 变 −0.24）</b>；620（当天第二大 put 峰，下方 1.99%）在预期下沿 620.90 外面。射程外的头顶：648（±20档 Max Pain）、650（当天最大的 call 峰，上方 2.75%）、655（全链 Max Pain ＝ 当天第三大 call 峰，上方 3.54%）、660（当天第二大 call 峰）、翻转点、闸门进攻线 671.68、Call Wall 680。Max Pain 两种算法差 7 个点：全链最低点 655 落在 ±20 档窗口（613–653）外面，±20档 的 648 是窗口截断（那个价位的总赔付比全链最低点高 12.6%），以全链为准。12/11 这一档占 QQQ 全部 Gamma 的 14.0%。IV 34.2% 低于 HV30 41.4%（最近 30 天实际走出来的波动比期权定的还大），IV Rank 62.6%。</div>
+      <div class="notes">
+        <div><b>Entry</b>收盘站回 635.82（闸门防守线，射程内）＝ QQQ 回到谨慎区；再上面 640（Put Wall）收回才算把跌穿的墙拿回来</div>
+        <div><b>Stop</b>630 / 收盘跌破 624.66（CTA 252 日线，敞口转 −0.24）/ 620.90（预期下沿）</div>
+        <div><b>Target</b>635 / 635.82（防守线）/ 640（Put Wall）/ 644.30（预期上沿）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>HOOD <span class="price">收 69.20 · −6.93%</span></h2>
+      <div class="metric-grid">
+        <div class="metric-label">Max Pain（12/11 档）</div><div class="metric-value">70（两种算法一致）</div>
+        <div class="metric-label">Gamma Flip Point</div><div class="metric-value">68.90（在现价下方 0.43%）</div>
+        <div class="metric-label">Call Wall / Put Wall</div><div class="metric-value">75 / 70</div>
+        <div class="metric-label">12/11 Gamma 峰</div><div class="metric-value">call 72 / put 67</div>
+        <div class="metric-label">预期波幅（12/11）</div><div class="metric-value">±4.28% → 66.24–72.16</div>
+        <div class="metric-label">P/C Vol / OI</div><div class="metric-value">0.85 / 0.65</div>
+        <div class="metric-label">IV Rank</div><div class="metric-value">51.4%（IV 72.9%，HV30 78.2%）</div>
+      </div>
+      <div class="gamma-bar"><div class="gamma-marker" style="left:54%;"></div></div>
+      <div class="gamma-caption"><span>负Gamma(放大)</span><span>Flip 68.90</span><span>正Gamma(抑制)</span></div>
+      <div class="flag-note"><b>跌回过渡区，Put Wall ＝ Max Pain 70 到了头顶</b>：翻转点 68.90 在现价下方 0.43%，±1% 以内 —— 正负 Gamma 的分界就在脚边，GEX 只有 +0.02 亿，<b>既不能当「波动会被压住」读，也不能当「往哪边走都放大」读</b>；上一期是正 Gamma。周四跌 6.93%，日内最高对最低 9.00%，收在当天区间的 2%。70 一个价位叠了四样：Put Wall ＝ Max Pain（两种算法一致）＝ 当天第二大 put 峰 ＝ 当天第三大 call 峰（上方 1.16%），已经在头顶、射程（66.24–72.16）内。72（当天最大的 call 峰，上方 4.05%；这个价位的 call Gamma 有 87% 来自今天到期的合约）压在预期上沿 72.16 上；Call Wall 75（上方 8.38%）在射程外。脚下：68（当天第三大 put 峰，下方 1.73%）、67（当天最大的 put 峰，下方 3.18%）在射程内，65 在射程外。12/11 这一档占 HOOD 全部 Gamma 的 30.1%，收盘后归零。IV 72.9% 低于 HV30 78.2%，IV Rank 51.4%。⚠️ HOOD 散户以买 call 为主（P/C Vol 0.85、P/C OI 0.65），做市商未必是净多 Gamma，<b>结构结论要打折</b>。</div>
+      <div class="notes">
+        <div><b>Entry</b>收盘站回 70（Put Wall ＋ Max Pain，上方 1.16%，射程内）才算把墙收回来；翻转点 68.90 守住才还在正 Gamma 一侧</div>
+        <div><b>Stop</b>收盘跌破 68.90（翻转点 → 负 Gamma）/ 67（当天最大 put 峰）/ 66.24（预期下沿）</div>
+        <div><b>Target</b>70 / 72（当天最大 call 峰，压在预期上沿 72.16 上）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>COIN <span class="price">收 100.59 · −6.33%</span></h2>
+      <div class="metric-grid">
+        <div class="metric-label">Max Pain（12/11 档）</div><div class="metric-value">97（两种算法一致）</div>
+        <div class="metric-label">Gamma Flip Point</div><div class="metric-value">94.50（在现价下方 6.05%）</div>
+        <div class="metric-label">Call Wall / Put Wall</div><div class="metric-value">100 / 100</div>
+        <div class="metric-label">12/11 Gamma 峰</div><div class="metric-value">call 100 / put 101</div>
+        <div class="metric-label">预期波幅（12/11）</div><div class="metric-value">±4.00% → 96.57–104.61</div>
+        <div class="metric-label">P/C Vol / OI</div><div class="metric-value">1.42 / 0.78</div>
+        <div class="metric-label">IV Rank</div><div class="metric-value">67.7%（IV 83.2%，HV30 84.6%）</div>
+      </div>
+      <div class="gamma-bar"><div class="gamma-marker" style="left:97%;"></div></div>
+      <div class="gamma-caption"><span>负Gamma(放大)</span><span>Flip 94.50</span><span>正Gamma(抑制)</span></div>
+      <div class="flag-note"><b>名义上正 Gamma，但垫子很薄；100 一个价位叠了 Call Wall 和 Put Wall</b>：翻转点 94.50 在现价下方 6.05%，今天射程外；可 GEX 只有 +0.12 亿，压波动的力量很弱（周四日内最高对最低 8.15%）。上一期 COIN 是五只里唯一的负 Gamma。射程（96.57–104.61）内挤满了当天档：103（当天第二大 put 峰，上方 2.40%）、102（当天第三大 call 峰，上方 1.40%）、101（当天最大的 put 峰，上方 0.41%）、<b>100（Call Wall ＝ Put Wall ＝ 当天最大的 call 峰，下方 0.59%）</b>、99（当天第二大 call 峰，下方 1.58%）、98（当天第四大 call 峰，下方 2.57%）、Max Pain 97（两种算法一致，下方 3.57%）。105（当天第三大 put 峰，上方 4.38%）在射程外。🔑 <b>12/11 这一档占 COIN 全部 Gamma 的 50.6%</b>（五只里最高）：100 那堵 Call Wall 78% 来自今天到期的合约 —— 收盘后归零，下周一的墙和翻转点要重算。IV 83.2% 略低于 HV30 84.6%；IV Rank 67.7%，五只里唯一比上一期低的。P/C Vol 1.42，周四 put 成交超过 call。⚠️ COIN 的持仓以 call 为主（P/C OI 0.78），做市商未必是净多 Gamma，<b>结构结论要打折</b>；动能大的时候不太尊重期权结构。</div>
+      <div class="notes">
+        <div><b>Entry</b>100（Call Wall ＝ Put Wall ＝ 当天最大 call 峰，下方 0.59%）守得住；101（当天最大 put 峰）就在头顶</div>
+        <div><b>Stop</b>99 / 98 / 97（Max Pain，下方 3.57%）/ 96.57（预期下沿）</div>
+        <div><b>Target</b>101 / 102 / 103 / 104.61（预期上沿）</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="method">
+    <h2>口径说明</h2>
+    <ol>
+      <li><b>Flip / Call Wall / Put Wall</b> 用 moomoo 持仓量自算：≤180 天全链，call 记正、put 记负，
+          在假想价位按 Black-Scholes 重算 Gamma，求总额由负转正的价格。
+          本期 SPY / QQQ 的翻转点在默认扫描区间（现价下方 7% 到上方 4%）之外，自动放宽到上下各 15% 才找到；AMZN / HOOD / COIN 在默认区间内。
+          <b>SPY / QQQ 的翻转点和 GEX 是本页单独取的一份</b>（新加坡 10:32–10:33，和盘前日报「机械资金位」同一个函数；今天的盘前 16:30 才开工、那时持仓量可能已经更新，两份的数可能不一样），
+          约 1–2 分钟后取数脚本又重跑一遍，翻转点、GEX、墙逐位一样。
+          AMZN / HOOD / COIN 的 GEX 用同一口径不取整另算了一遍，只为确认符号。
+          过渡区只有 HOOD：在翻转点上方、GEX 为正，符号和所在的一侧一致。</li>
+      <li><b>Max Pain</b> 两种算法都列：全链，以及只算现价上下 20 档（Barchart 的默认口径）。
+          AMZN（255）、HOOD（70）、COIN（97）两种一致。
+          SPY 729 / 720、QQQ 655 / 648 不一致：两只的全链最低点都落在 ±20 档窗口（665–723 / 613–653）外面 ——
+          周四大跌后，以现价为中心的 41 档覆盖不到真正的最低点，<b>±20档 的结果是窗口截断，以全链为准</b>，不要读成一段区域。
+          ±20档 那个价位的总赔付比全链最低点高：SPY 19.7%，QQQ 12.6%。</li>
+      <li><b>12/11 Gamma 峰</b> = 当天到期这一档里 Gamma×持仓量最大的行权价，call 和 put 分开取。
+          正文里的「第二大 / 第三大 / 第四大峰」是同一口径的排名
+          （SPY call 710 → 705 → 730 → 720，put 700 → 705 → 710 → 703；QQQ call 650 → 660 → 655 → 630，put 640 → 620 → 635 → 645；
+          AMZN call 255 → 260 → 257.5 → 250，put 245 → 250 → 255 → 247.5；HOOD call 72 → 75 → 70，put 67 → 70 → 68；COIN call 100 → 99 → 102 → 98，put 101 → 103 → 105）。</li>
+      <li><b>预期波幅</b> = 12/10 收盘时 12/11 平值跨式（call + put）的价格，按收盘价在相邻两档之间插值。
+          它覆盖的是「周四收盘 → 周五收盘」一个交易日，是期权市场给这一段定的价，不是上下限。
+          本期另用收盘买卖价的中间价复核了一遍：SPY 一样，QQQ 差 0.01 个百分点，AMZN 差 0.05，COIN 差 0.13，
+          HOOD 差得最多（中间价算 ±4.06%，页面上是 ±4.28%）。
+          HOOD 的 72 按页面口径在预期上沿 72.16 里面，按中间价上沿是 72.01、72 只在里面 0.01 美元，所以正文写「压在上沿上」；
+          所有价位的「在 / 不在射程内」用哪种算法都一样（AMZN 的翻转点 244.50 两种算法都在下沿里面）。</li>
+      <li><b>闸门（进攻线 / 防守线）</b>：<b>20MA + 1×ATR14</b> / <b>20MA − 1×ATR14</b>，ATR 用 Wilder(14)，
+          口径日 2026-12-10 收盘。三行取自 12/11 早上定时盘后那次取数（<code>market_20261211.json</code>），用日报同一个函数
+          （<code>report_helpers.gate_rows</code>）算出，<b>这里不另立一套</b>。
+          盘后那次取数离收盘只有约 5 小时、长桥日线可能还在改，所以本页另用长桥日线现算了一遍：三只的收盘、进攻线、防守线逐位一致，口径日收盘也和 moomoo 快照对过；
+          前一个口径日（12/09）现算和 <code>market_20261210.json</code> 逐位对拍一致。
+          <b>判定口径是 VOO / QQQ / IWM</b>；本页标的池里是 SPY，所以梯子上另给了 SPY 自己的同口径线
+          （VOO 收在防守线下方 1.58%，SPY 自己是下方 1.56%，两者基本重合）。<b>它是描述性的，不预测方向。</b><br><br>
+          <b>CTA</b>（只算 SPY / QQQ）：21/63/252 日收益方向等权 × 10% 目标波动 ÷ 20 日已实现波动，
+          上限 2 倍；触发位只认收盘。这是教学模型，应当读成一片区域。</li>
+      <li>取数时间是美东 2026-12-10 21:32–21:36（12/10 收盘后约 5.5 小时）。<b>价格是 12/10 收盘</b>，五只都用长桥日线和 moomoo 快照交叉核对过，逐只一致。
+          🔴 <b>持仓量：前一天收盘（12/09）</b>，这个时点 moomoo 还没换成 12/10 收盘后的数。判断依据是「当天成交很大、持仓却几乎没有」的合约：
+          SPY 12/11 到期的 706C、712C 周四各成交 35,630、29,822 张，持仓显示只有 291、460 张；
+          QQQ 636C 成交 15,494 张、持仓显示 258
+          （12/09 SPY 收 724.75、QQQ 收 653.69，这几个 call 当时是深度实值、持有的人少；12/10 收盘它们落到现价附近、成交放大，持仓数却没跟着变）。
+          所以墙、翻转点、Max Pain 描述的是 <b>12/09 收盘时</b>的仓位；Gamma 本身按 12/10 收盘价重算过。
+          周四 12/11 这一档的成交量 ÷ 持仓量：SPY 2.32 · QQQ 1.88 · AMZN 0.85 · HOOD 0.43 · COIN 0.31。</li>
+      <li><b>12/11 是周度到期</b>（12 月的月度到期是 12/18）。
+          当天这一档占全部 Gamma 的比例：COIN 50.6% · HOOD 30.1% · QQQ 14.0% · SPY 13.4% · AMZN 12.9%，
+          今天收盘后这部分归零，下周一的翻转点和墙要重算。
+          五只在 12/10 盘后到今天都没有财报（Nasdaq 财报日历 12/10、12/11 两天的全市场名单里都没有这五只）。</li>
+    </ol>
+  </div>
+
+  <footer>
+    本报告数据源：moomoo API（本地 OpenD），收盘价经长桥日线交叉核对。仅供个人研究参考，不构成投资建议。生成时间：2026-12-11 新加坡时间上午（美股 12/10 收盘后）。
+  </footer>
+
+</div>
+</body>
+</html>
