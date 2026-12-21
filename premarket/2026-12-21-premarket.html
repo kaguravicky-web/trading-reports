@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026-12-21 美股盘前监控｜盘前 · 2026-12-21</title>
+<style>
+:root{
+  /* 🔤 2026-08-22 Vic：「老师的空行和格式让我阅读很舒服，我总觉得我的报告字太多而且挤在一起」
+     实测两边参数：他 line-height 1.95 / 17px / 字距 .015em / 段后 1.5rem / 章节上下 4.5rem，
+     容器 60rem，正文另限 34em；我们是 1.58 / 16px / 无字距 / 浏览器默认段距 / 容器 1160px 无限宽。
+     🔴 **根因是行宽不是行高**：1160px 容器一行排 70+ 个中文字，是他的两倍，眼睛回扫距离翻倍。
+     我们的表比他多且列宽，容器收到 960px 会挤——所以**容器保持宽，只给正文段落限宽**。 */
+  --measure:38em;      /* 正文一行的最大宽度，约 38 个中文字 */
+  --bg:#f5f5f7;--panel:#fff;--text:#1a1f2e;--muted:#6b7280;--line:#e6e8ec;
+  --blue:#2563eb;--green:#2e7d5c;--amber:#b5574a;--red:#a3422b;
+  --green-bg:#e8f3ec;--red-bg:#faeeea;--amber-bg:#f7e3dd;--blue-bg:#eaf2ff;
+  --shadow:0 18px 48px rgba(15,23,42,.07);
+  --soft-green:#6f9e83;--soft-amber:#c48b80;--soft-red:#c48b80;
+}
+/* 2026-07-06：黄色试了两版(#ba7517/#9c7a0a)都被Vic认成棕色，改成红绿二色系统——
+   --amber不再是黄色，而是比--red浅的"暖红/浅砖红"，跟--red同属红色家族、只靠深浅区分"中/高"档，
+   不再引入第三种色相。以后不要再把--amber调回黄/棕色调。*/
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#fbfbfd 0,var(--bg) 300px);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","PingFang SC",Arial,sans-serif;
+  font-size:17px;line-height:1.9;letter-spacing:.015em}
+/* 🔤 2026-08-23 第三次修正（Vic：「盘后和一周总结的对齐继续修下」）。
+   前两版都在给元素**各自**限宽，结果一页三条边：裸段落 646px（38em）、
+   callout 850px（38em+12em）、表格 1120px。**问题从来不是「太宽」，是「不齐」。**
+   这次不猜了 —— 直接量了 Vic 说读着舒服的那份（老师 2026-08-21 专题）：
+     容器 .wrap 960px · 表格 896px · 段落 784~836px · **右缘全部 1081，一条边**
+     正文 17px / 行高 1.95 / 段距 24px · 每行约 49 个中文字
+   **他的正文比我的宽，不比我的窄。**让他好读的是「所有东西共用一条边」，
+   不是「文字很窄」。所以：容器收到 960、左右 padding 32（→ 内容 896px 与他一致），
+   段落和 callout 的 max-width 全部取消，由容器统一定边。 */
+/* 🔤 2026-08-23 第四次（Vic：「我看出你的报告整个改窄了，位置不够，但是我老师的报告
+   一点也不窄的……用他的段落宽度和间距，注意换行，表格可以拉宽的呀」）。
+   **第三次把整页收到 960 是过头了**：文字确实变舒服了，但 8~9 列的持仓表被挤到
+   「6.94 / %」「已 / 触发」「【mentor / 跟单】机械 / 跟随，无个 / 人logic」这种断法 —— 反而更难读。
+   **对齐 ≠ 所有东西同宽。**正确的拆法是分两层：
+     · 文字层（段落 / callout / 列表）= 老师实测的 836px，**盒子和盒内文字同宽**，
+       所以不会再出现「宽盒子 + 窄文字」那种空背景（那才是 8/22 真正的病）
+     · 表格层 = 走满容器，表本来就该宽
+   两层**共用左边缘**，右边缘表格更长 —— 这是正常的编辑排版，不是没对齐。
+   老师那份的正文参数一并照抄：17px / 行高 1.95 / 段后 24px。 */
+.wrap{max-width:1200px;margin:0 auto;padding:40px 32px 72px}
+:root{--measure:none}   /* 2026-08-23 Vic：一个宽度贯到底，谁都不单独限宽 */
+p,.callout,.outlook-list,.ad-list,.entry-legend,table{max-width:none;width:100%}
+body{line-height:1.95}
+p{margin:0 0 24px}
+/* 表格：走满容器；数字列一律不许在数字和单位之间断开 */
+table{max-width:none;width:100%}
+td.num,th.num,td.ctr,th.ctr{white-space:nowrap}
+header,.panel{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:24px;margin-bottom:18px}
+.eyebrow{font-size:13px;font-weight:800;color:var(--blue);margin-bottom:8px}
+h1{font-size:34px;line-height:1.35;margin:0 0 18px;max-width:24em;letter-spacing:.01em}
+h2{font-size:26px;line-height:1.5;margin:64px 0 26px;scroll-margin-top:72px;letter-spacing:.02em}
+h3{font-size:18.5px;margin:44px 0 14px;letter-spacing:.03em}
+/* 🔴 2026-08-25 Vic：「这次盘前字体大大小小的」。根因是渲染层给 5 个子标题写了
+   inline font-size:15px，同一页里 h3 有 18.5px 和 15px 两种长相。
+   那一层（标准板块 / 半导体细分 / 成分分布…）改用 h4，**样式只在这里定义一次**；
+   渲染层不再写任何 inline font-size。闸门：qa_report._no_inline_font_size。*/
+h4{font-size:15px;color:var(--muted);margin:22px 0 6px;letter-spacing:.03em;font-weight:700}
+/* 情景表右上角的概率角标 —— 原来写在渲染层的 inline style 里（2026-08-25 一并收口）*/
+.sc-prob{float:right;font-weight:800;font-size:15px}
+/* 正文限宽：只作用于成段的文字，表格/卡片/网格不受影响（它们要用满宽度）。
+   段后 1.5rem 是老师那份的值——空行本身就是格式。 */
+/* 2026-08-22 二次修正（Vic：「很多地方换行都奇怪」）：限宽加在文字上会让
+   callout 盒子 1120px 宽而文字停在 646px，右边留一大片空背景，看着像断错行。
+   2026-08-23 三次修正：**索性谁都不限，全部交给容器**（见上面 .wrap 的注释）。
+   段后 1.5rem ≈ 25.5px，老师那份是 24px —— 空行本身就是格式。 */
+p{margin:0 0 24px;max-width:var(--measure)}
+.callout p,.callout div,.callout li,.co-item,.outlook-list li,.ad-list li,
+.entry-legend .co-item{max-width:none}
+li{margin:0 0 .55rem}
+.muted,.note{color:var(--muted)}
+/* .note 的字号统一在文件末尾那条（14px），这里不再各写一份 */
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;
+  box-shadow:0 8px 20px rgba(15,23,42,.04)}
+.card span{display:block;color:var(--muted);font-size:12px;font-weight:800}
+.card>strong{display:block;margin-top:4px;font-size:18px}
+
+.badge{display:inline-flex;align-items:center;border-radius:6px;padding:4px 9px;font-size:12.5px;
+  font-weight:700;letter-spacing:.01em;border:1px solid transparent;line-height:1.4}
+.card .badge{display:inline-flex;width:auto}
+.badge.amber,.amber{color:var(--amber);background:var(--amber-bg);border-color:#e8c3b8}
+.badge.blue,.blue{color:var(--blue);background:var(--blue-bg);border-color:#c3d6f5}
+.badge.green,.green{color:var(--green);background:var(--green-bg);border-color:#bfe0cd}
+.badge.red,.red{color:var(--red);background:var(--red-bg);border-color:#eccabf}
+
+/* Above MA(20/50/200) 三期限独立小标签，2026-07-21对标老师报告格式改版（原来是纯▲▼三字符文本） */
+.ma{white-space:nowrap;font-size:11.5px;font-weight:600}
+.ma b{display:inline-flex;align-items:center;gap:2px;margin-right:6px;color:var(--muted);font-weight:600}
+.ma b.up i{color:var(--green)}
+.ma b.dn i{color:var(--red)}
+.ma i{font-style:normal;font-size:12px}
+
+/* 🔴 2026-08-25 Vic：「表格和文本大小明显不同」「感觉就是和以前不一样了」。
+   根因是 8/23「排版第五轮」给 body 加了 font-size:17px（此前没写、走浏览器默认 16px），
+   **而表格一直是 14px 没跟着动** —— 差距从 2px 变成 3px。
+   现在把表格提到 15.5px（body 不动：17px/1.95 是照老师那份实测抄的，Vic 认可过）。
+   全页字号阶梯定在这一段，别让某个元素自己漂：
+     h1 34 · h2 26 · h3 18.5 · 正文 17 · 表格 td 15.5 · h4 15 · 表头 th 13.5 ·
+     note/muted/small 14 · badge 12.5 */
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;margin:10px 0 12px;font-size:15px;box-shadow:0 8px 20px rgba(15,23,42,.04)}
+/* 表头比单元格小一档：**中文表头最长、最容易把列撑开**（同 8/24「为什么要换行」那条）*/
+thead th{font-size:13.5px;letter-spacing:.02em}
+th,td{border-bottom:1px solid var(--line);padding:13px 13px;text-align:left;vertical-align:top;line-height:1.75}
+tr:last-child td{border-bottom:0}
+/* 2026-07-27 Vic："第一行增加颜色，白色突兀"——表头原来是近乎白的#f8fafc，
+   跟深蓝组标题行放一起显得没有分量。加深成灰蓝，作为表头有存在感又不抢组标题的色。*/
+th{background:#e7ecf3;color:#2c3e55;font-weight:800;border-bottom:1px solid #d5dde7}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.nowrap{white-space:nowrap}
+.ctr{text-align:center}
+.num.up{color:var(--green)}
+.num.dn{color:var(--red)}
+span.up{color:var(--green);font-weight:700}
+span.dn{color:var(--red);font-weight:700}
+tr.row-bull td{background:var(--green-bg)}
+/* 2026-10-16 Vic：「setup 累计 3 天以上标绿，再多就深绿」—— 重复入选 = 安全网，要看得见 */
+tr.row-bull2 td{background:color-mix(in srgb, var(--green) 22%, transparent)}
+tr.row-warn td{background:var(--red-bg)}
+
+.callout{background:var(--blue-bg);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;
+  padding:22px 24px;margin:20px 0 32px;max-width:var(--measure)}
+.callout.ok{border-left-color:var(--green);background:#fff}
+.callout.warn{border-left-color:var(--amber);background:#fff}
+.callout.risk{border-left-color:var(--red);background:#fff}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.check{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px;
+  box-shadow:0 8px 20px rgba(15,23,42,.04)}
+.check span{display:block;color:var(--muted);font-size:12px;font-weight:800}
+.check strong{display:block;margin-top:4px}
+.check small{display:block;margin-top:4px;color:var(--muted)}
+.check.low{border-left:4px solid var(--green)}
+.check.mid{border-left:4px solid var(--amber)}
+.check.high{border-left:4px solid var(--red)}
+
+.regime-triggers{display:flex;gap:16px;margin:0 0 28px}
+.trigger-box{flex:1;padding:16px 20px;border-radius:8px}
+.trigger-upgrade{background:#e8f3ec;border-left:4px solid #2e7d5c}
+.trigger-downgrade{background:#faeeea;border-left:4px solid #a3422b}
+.tb-header{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.tb-arrow{font-size:18px}
+.tb-label{font-weight:800}
+.tb-sub{font-size:11px;color:var(--muted)}
+.tb-rule{font-size:11px;font-weight:800;color:var(--muted)}
+.tb-list{margin:8px 0 0;padding-left:20px}
+.tb-list li{margin:5px 0;font-size:13px}
+
+/* 🔤 2026-08-23 Vic：「周报的黄字不要粗体，很难读，每条稍微空的大一些」。
+   这个黄框里我几乎每句都加了 ** —— 当一段话有一半是粗体，粗体就不再是强调，
+   而是噪音；叠在 #fff8e1 的暖底上对比度又低，整块糊成一片。
+   做法：**框内不再渲染粗体**（strong 回到常规字重，仅用深一点的颜色区分），
+   条目间距 10px → 26px。 */
+.action-directive{border-left:3px solid #d9b64a;background:#fff8e1;
+  padding:22px 26px;margin:14px 0 28px}
+/* 2026-08-23 Vic 修正上一版：「强调你放同色，需要强调就加粗体」。
+   上一版我把 strong 改成常规字重、再用 #6b5410 深色区分 —— **等于用颜色代替粗体**，
+   结果框里出现两种黄褐色，比原来更花。他要的是：**全框同一个颜色，强调只用粗体。**
+   所以 color 回到继承（跟正文同色），font-weight 回到 700；
+   真正治「很难读」的是把底色上的文字统一成正文的深色，不是拿掉粗体。 */
+.action-directive,.action-directive .kt-item{color:var(--text)}
+.action-directive strong,.action-directive b{font-weight:700;color:inherit}
+.ad-label{color:inherit;font-weight:800}
+.ad-list{list-style:none;padding:0;margin:8px 0 0}
+.ad-list li{margin:0 0 14px}
+.ad-primary::before{content:"\25CF ";color:#9a7b0b}
+.ad-watch::before{content:"\25CE ";color:var(--blue)}
+.ad-avoid::before{content:"\2717 ";color:var(--red)}
+.ad-invalidate{border-top:1px dashed #ddc0b8;padding-top:8px;color:#6b6960;font-size:12.5px}
+.ad-invalidate strong{color:#a3422b}
+
+/* 核心纪律专用（2026-07-22 Vic："又有bullet又有**还有红绿灯,太多了"）——跟今日定位的ad-list
+   共用同一个黄色box，但不再加●前缀：box的背景色+行间距已经是一层强调，不需要再叠bullet。 */
+.disc-list{list-style:none;padding:0;margin:8px 0 0}
+.disc-list li.disc-item{margin:9px 0;line-height:1.62}
+/* 2026-08-23 Vic：「强调你放同色，需要强调就加粗体」——这条曾用颜色代替粗体，取消。 */
+.disc-list li.disc-item strong{color:inherit;font-weight:700}
+
+/* 导航栏：Chrome标签页样式（2026-07-27 Vic："不要蓝底，我要白底，但是chrome那种标签页格式"）——
+   白底容器 + 底部一条基线；每个标签上圆角、三面描边、坐在基线上，hover/当前项把底边"打开"接进内容区。*/
+.toc{position:sticky;top:0;z-index:20;display:flex;gap:3px;overflow-x:auto;
+  padding:8px 10px 0;margin-bottom:20px;background:#fff;
+  border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(15,23,42,.05)}
+.toc::-webkit-scrollbar{height:0}
+.toc a{flex:0 0 auto;position:relative;bottom:-1px;padding:7px 14px;
+  color:var(--muted);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;
+  background:#f4f5f7;border:1px solid var(--line);border-radius:9px 9px 0 0}
+.toc a:hover,.toc a:focus{background:#fff;color:var(--blue);border-bottom-color:#fff}
+
+.source{font-size:12px;color:var(--muted)}
+.placeholder{color:var(--muted);font-style:italic}
+
+/* 空节三态（2026-08-07 Vic：「没扫出来不要空着，放"无"，这样就不会漏掉」）。
+   三态而非一个"无"：无=跑了没有 / 暂停=主动停用 / 数据缺=源不可用——含义完全不同。
+   配色守 CONTEXT 语义：中性灰=无、蓝=状态说明、浅红=有问题。不引入黄色。 */
+.empty-state{display:flex;align-items:baseline;gap:9px;margin:8px 0 4px;flex-wrap:wrap}
+.empty-tag{flex:none;display:inline-block;padding:2px 10px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.02em}
+.empty-note{color:var(--muted);font-size:13px;line-height:1.6}
+.es-none{background:var(--panel-2,#eceff3);color:var(--muted)}
+.es-parked{background:var(--blue-bg,#e6eefc);color:var(--blue,#2563eb)}
+.es-nodata{background:var(--red-bg,#f7e3dd);color:var(--red,#a3422b)}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 2px}
+
+/* 盘后/一周复盘共用组件（借鉴sintszkay示例站点的report-shared.css） */
+.hitbar{display:flex;height:14px;border-radius:999px;overflow:hidden;margin:14px 0 6px;max-width:520px}
+.hitbar i{display:block;height:100%}
+.hitbar .h{background:var(--green)}.hitbar .p{background:var(--amber)}.hitbar .m{background:var(--red)}
+.hitbar-legend{font-size:12px;color:var(--muted)}
+.hitbar-legend b{color:var(--text)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 12px;vertical-align:1px}
+.dot.h{background:var(--green)}.dot.p{background:var(--amber)}.dot.m{background:var(--red)}
+
+.result-badge{display:inline-flex;min-width:52px;justify-content:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700}
+.result-hit{color:var(--green);background:#e8f3ec}
+.result-partial{color:var(--amber);background:var(--amber-bg)}
+.result-miss{color:var(--red);background:#faeeea}
+.result-not-triggered{color:var(--muted);background:#eef0f3}
+
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px 10px;margin:12px 0;box-shadow:0 6px 16px rgba(15,23,42,.035)}
+.chart-title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.bar-row{display:grid;grid-template-columns:104px 62px 1fr;align-items:center;gap:8px;margin:5px 0}
+.bar-row .lbl{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row .val{font-size:12.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.bar-row .val.pos{color:var(--green)}.bar-row .val.neg{color:var(--red)}
+.bar-track{position:relative;height:18px;background:#f6f7f9;border-radius:4px}
+.bar-track .b{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.bar-track .b.pos{background:var(--green);opacity:.75}
+.bar-track .b.neg{background:var(--red);opacity:.75}
+
+.rsi{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rsi i{display:block;width:46px;height:6px;border-radius:999px;background:#edeff2;position:relative;overflow:hidden}
+.rsi i b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#9aa4b2}
+.rsi.hot{color:#8f3323;font-weight:700}.rsi.hot i b{background:var(--red)}
+.rsi.cold{color:#246849;font-weight:700}.rsi.cold i b{background:var(--green)}
+
+.ma-state{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:800;margin-right:6px}
+.ma-state.ma-up .ma-arrow{color:var(--green)}
+.ma-state.ma-down .ma-arrow{color:var(--red)}
+.ma-period{color:var(--muted);font-size:12px;font-weight:700}
+.ma-arrow{font-size:13px;line-height:1}
+
+.pct{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.pct i{display:block;width:72px;height:8px;border-radius:999px;background:#edeff2;position:relative;overflow:hidden}
+.pct i b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--blue);opacity:.7}
+.pct em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600;min-width:52px;text-align:right}
+
+.atr{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.atr i{display:inline-flex;gap:2px}
+.atr i b{width:6px;height:12px;border-radius:2px;background:#e6e8ec}
+.atr.l1 i b:nth-child(-n+1),.atr.l2 i b:nth-child(-n+2){background:var(--amber)}
+.atr.l3 i b:nth-child(-n+3){background:var(--red)}
+.atr.l4 i b:nth-child(-n+4){background:var(--red)}
+.atr.l3,.atr.l4{color:#8f3323}
+
+/* 50MA ATR延伸条（2026-07-27新增，借鉴Vic老师报告的"距50MA(ATR)"可视化，见report_helpers.atr_extension_rows）。
+   4格分段条，方向决定色系（跌=红家族/涨=绿家族，不引入黄棕色，沿用项目既有红绿二色规则），
+   l0-l4按|距50MA(ATR)|幅度分级，级数越高填色越多、颜色越深。*/
+/* 2026-07-27 Vic："距离50ma atr那个4个点应该对齐的"——原来i和em都按内容自适应宽度，
+   数字位数不同（-0.75 vs -2.40 vs +1.66）就把方块推得左右错位。改成两段都定宽即可列对齐。*/
+.atr-cell{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.atr-cell i{display:inline-flex;gap:2px;width:30px;flex:0 0 30px}
+.atr-cell i b{width:6px;height:12px;border-radius:2px;background:#e6e8ec;flex:0 0 6px}
+.atr-cell em{min-width:46px;text-align:right}
+.atr-cell.dn.l1 i b:nth-child(-n+1),.atr-cell.dn.l2 i b:nth-child(-n+2){background:var(--amber)}
+.atr-cell.dn.l3 i b:nth-child(-n+3),.atr-cell.dn.l4 i b:nth-child(-n+4){background:var(--red)}
+.atr-cell.dn.l3 em,.atr-cell.dn.l4 em{color:#8f3323}
+.atr-cell.up.l1 i b:nth-child(-n+1),.atr-cell.up.l2 i b:nth-child(-n+2){background:#bfe0cd}
+.atr-cell.up.l3 i b:nth-child(-n+3),.atr-cell.up.l4 i b:nth-child(-n+4){background:var(--green)}
+.atr-cell.up.l3 em,.atr-cell.up.l4 em{color:var(--green)}
+.atr-cell em{font-style:normal;margin-left:2px}
+
+/* 2026-07-27 Vic："第一组/第二组/第三组是同样的表格格式，他们应该都对齐的"
+   + "你表格标题不要换行呀"。fixed布局+colgroup定宽=多张同构表列宽一致；th一律不换行。*/
+/* 三表一致性检查（2026-07-27 Vic："如果不同向，一定要指出"）：
+   同向=低调淡绿（只是确认，不该抢注意力）；分歧=红框高亮（分歧才是这个模块的价值所在）*/
+.cc-box{margin-top:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--line)}
+.cc-box.cc-aligned{background:var(--green-bg);border-color:#bfe0cd}
+.cc-box.cc-split{background:var(--red-bg);border-color:#eccabf}
+.cc-head{font-weight:700;margin-bottom:8px}
+.cc-box.cc-aligned .cc-head{color:var(--green)}
+.cc-box.cc-split .cc-head{color:var(--red)}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cc-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line)}
+.cc-chip.cc-bull{color:var(--green);border-color:#bfe0cd}
+.cc-chip.cc-bear{color:var(--red);border-color:#eccabf}
+.cc-chip.cc-neutral{color:var(--muted)}
+.cc-detail{font-size:13.5px;line-height:1.75}
+
+/* 分段小结：每条独立成行、续行悬挂缩进对齐首行文字左边缘
+   （2026-07-27 Vic："按; 分段落；段落开头缩进对齐"／"重点要分行，每行开头缩进对齐"）*/
+/* A级入场触发常驻说明（2026-07-27 Vic："一开始我会记不住，在A级表格下面增加注释"）*/
+.entry-legend{margin:4px 0 6px;padding:11px 14px;border-radius:8px;
+  background:#f6f7f9;border:1px solid var(--line);border-left:4px solid var(--muted)}
+.entry-legend .el-title{font-weight:700;color:var(--text);margin-bottom:6px;font-size:13.5px}
+.entry-legend .co-item{font-size:12.8px;line-height:1.8}
+.entry-legend b{color:var(--text)}
+
+/* A/B/C候选卡（2026-07-27 Vic："A/B/C级格式统一吧，A级绿色，B/C灰色或者浅绿色"）*/
+.wl-card{border-radius:8px;padding:10px 13px;margin:0 0 9px;border:1px solid var(--line)}
+.wl-card.wl-a{background:var(--green-bg);border-color:#bfe0cd}
+.wl-card.wl-c{background:#f6f7f9}
+.wl-head{font-size:14.5px;margin-bottom:5px}
+.wl-head strong{font-size:15px}
+.wl-line{font-size:13px;line-height:1.8;color:var(--text)}
+.wl-line b{color:var(--muted);font-weight:700}
+.src-chip{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--muted)}
+
+/* 本周日历（2026-07-27 Vic："做成6列 5个工作日 加周末的日历样子"）*/
+.cal-table{table-layout:fixed;width:100%}
+.cal-table th{background:#1f3a5f;color:#fff;font-size:12px;text-align:center;padding:6px 4px;white-space:nowrap}
+.cal-table td{vertical-align:top;padding:8px 6px;font-size:12.5px;line-height:1.6}
+.cal-list{list-style:none;padding:0;margin:0}
+/* 2026-08-20 Vic：「圆点干脆改成 emoji 吧，区分个股宏观 …… 不要都用箭靶」。
+   统一的「·」退役 → 类型图标（render_report.CAL_ICON）；
+   **重要性不再占一个 emoji**，改成字重＋左侧色条 —— 一格里三条挂 🎯 等于没标。 */
+.cal-list li.cal-i{margin:0 0 6px;padding-left:1.5em;text-indent:-1.5em}
+.cal-ic{display:inline-block;width:1.15em;margin-right:.35em;
+  font-size:11.5px;text-indent:0;line-height:1;opacity:.85}
+/* 🔴 2026-08-27 Vic：「重要事件不用红色长条，改成加个 emoji ⭐」——
+   竖条撤掉。红色在别处都表示风险，而周历的「重要」只是分量、不带方向。 */
+.cal-list li.cal-i.hot{font-weight:700}
+.cal-list li.cal-i.hot .cal-ic{opacity:1}
+.cal-none{color:var(--muted)}
+.cal-legend{margin:6px 0 0;font-size:11px;color:var(--muted);display:flex;
+  flex-wrap:wrap;gap:2px 14px}
+.cal-lg i{font-style:normal;margin-right:.3em}
+.cal-lg-hot i{font-style:normal;margin-right:.15em}
+
+/* X观点池：账号名 + 该账号多条bullet（2026-07-27 Vic：同一账号只出现一次名字）*/
+.x-acct{margin:0 0 12px}
+.x-handle{font-weight:700;color:var(--blue);margin-bottom:3px}
+
+/* X观点池·压缩版（2026-08-24 Vic：「x 部分全部压缩成小总结，我直接在 x 报告里看就可以了」）。
+   逐账号 bullet 列表已在渲染层退役，这里只剩「被点名」代码行 + 一行来源/覆盖。
+   .x-acct/.x-handle 留着给 xdesk 页和历史报告用，不删。*/
+.x-roster{margin:10px 0 6px;line-height:2.1}
+.x-roster-l{font-size:12.5px;color:var(--muted);margin-right:.6em;letter-spacing:.04em}
+.x-chip{display:inline-block;padding:1px 8px;margin:0 6px 4px 0;border-radius:10px;
+  background:#eef3fa;border:1px solid #d3e0ef;color:var(--blue);
+  font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}
+.x-meta{font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+.x-meta a{color:var(--blue);text-decoration:none;font-weight:700}
+.x-meta a:hover{text-decoration:underline}
+
+/* 长表分区（2026-07-27 Vic："市宽表格很长了，能不能再分板块，格式上让我好读一些"）：
+   组标题=深蓝色带；组内数据行用.row-band上浅蓝底，跟白底的其它组区分开。*/
+tr.row-group td{background:#1f3a5f;color:#fff;font-weight:700;font-size:12.5px;
+  letter-spacing:.04em;padding:5px 10px}
+tr.row-band td{background:var(--blue-bg)}
+/* C级：灰底降权（2026-07-27 A/B/C三级共表，只靠底色区分）*/
+tr.row-mute td{background:#f4f5f7;color:var(--muted)}
+
+/* 核心结论：编号 + 粗体标题句 + 支撑句（2026-07-27对标老师报告的「核心結論」格式）*/
+.kt-list{margin:10px 0 0;padding-left:1.4em}
+.kt-item{margin:0 0 26px}
+.kt-item:last-child{margin-bottom:0}
+.kt-head{font-weight:700}
+.kt-body{margin-top:3px;color:var(--text);font-size:13.5px;line-height:1.75}
+
+/* 2026-07-27 Vic："加bullet对齐吧，参考我老师用的bullet point"——老师用 • 做并列项标记
+   （核心結論那种有顺序的才用1./2./3.）。悬挂缩进让续行与首行文字左边缘对齐。*/
+/* 🔴 2026-08-20 Vic：「点点又来了，不如你写成 I. II. III. 排序写，
+   这样看起来更有主次和逻辑」——小结里的项目符号换成罗马数字序号。
+   **序号自带次序，圆点不带**：一段小结里几条本来就有主次（先说什么、再说什么），
+   圆点把它们拍平成并列。co-head（冒号结尾的分组小标题）不参与编号也不缩进。 */
+.co-list{margin-top:6px;counter-reset:coitem}
+/* 🔤 2026-08-22：条目间距 5px → 18px。报告的正文主要不在 <p> 里，而在这些条目里，
+   5px 是「挤在一起」最直接的来源（老师那份的段后是 1.5rem=24px）。 */
+.co-item{padding-left:2.1em;text-indent:-2.1em;margin:0 0 18px}
+.co-item:last-child{margin-bottom:0}
+.co-item::before{counter-increment:coitem;content:counter(coitem,upper-roman) ".";
+  color:var(--muted);margin-right:.6em;font-variant-numeric:tabular-nums}
+.co-item.co-head{padding-left:0;text-indent:0}
+.co-item.co-head::before{counter-increment:none;content:""; margin-right:0}
+/* co-sub = 附在上一条下面的子项（原文以 · / - 开头）。**不参与罗马数字编号**，
+   否则「4 个并列结论 + 1 组附注」会被拍平成 9 条并列，编号反而消灭层级。 */
+.co-item.co-sub{padding-left:3.5em;text-indent:-1.2em;margin:0 0 10px;
+  font-size:12.6px;color:var(--ink,inherit)}
+.co-item.co-sub::before{counter-increment:none;content:"–";margin-right:.5em;
+  color:var(--muted);font-weight:400}
+
+table.fixed-cols{table-layout:fixed}
+table.fixed-cols td{overflow-wrap:anywhere}
+th{white-space:nowrap}
+
+.trend-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.trend-tag.down{color:var(--red);background:var(--red-bg)}
+.trend-tag.critical{color:#6b7280;background:#f1f2f4}
+.trend-tag.strong{color:var(--green);background:var(--green-bg)}
+
+/* 今日信号灯：整块实心色标签，替代之前的大卡片 */
+.status-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.status-tag{display:inline-flex;align-items:center;padding:6px 12px;border-radius:6px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.status-tag.low{background:var(--green)}
+.status-tag.mid{background:var(--amber)}
+.status-tag.high{background:var(--red)}
+
+/* 今日信号灯：窄小浅色chip + 正文（2026-07-23 Vic："开头标签请用窄的小的浅红浅绿，不要占全行，
+   视觉冲击太强了"——推翻2026-07-22的整行实心色块方案，那个是为了解决"长文本撑成超宽单行"的问题，
+   但整行铺满实色视觉太重。现在chip只包住键名本身（窄/小/浅色背景+深色文字），正文跟在旁边正常
+   颜色换行，不再给整行上色。三档仍是 绿/浅红/深红，不引入黄色。*/
+.signal-blocks{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+.signal-block{display:flex;align-items:flex-start;gap:10px}
+.signal-block .sb-key{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.05em;
+  border-radius:999px;padding:3px 10px;text-align:center;white-space:nowrap;border:1px solid transparent}
+.signal-block .sb-text{font-size:13.5px;line-height:1.66;color:var(--text);flex:1}
+.signal-block .sb-text strong{color:var(--text);font-weight:800}
+.signal-block.low .sb-key{background:var(--green-bg);color:var(--green);border-color:#bfe0cd}
+.signal-block.mid .sb-key{background:var(--amber-bg);color:var(--amber);border-color:#e8c3b8}
+.signal-block.high .sb-key{background:var(--red-bg);color:var(--red);border-color:#eccabf}
+@media(max-width:720px){
+  .signal-block{flex-direction:column;gap:5px}
+}
+
+/* Premarket Movers：删掉价格列后（2026-07-22 Vic"给多点空间"），把省下的宽度分配给三个长文本列 */
+table.movers th:nth-child(1),table.movers td:nth-child(1){width:74px}
+table.movers th:nth-child(2),table.movers td:nth-child(2){width:92px}
+table.movers th:nth-child(3),table.movers td:nth-child(3){width:96px}
+table.movers th:nth-child(4),table.movers td:nth-child(4){width:82px}
+table.movers td:nth-child(n+5){font-size:12.8px;line-height:1.6}
+.discipline-line{font-size:15px;font-weight:700;background:#fff8e1;border:1px solid #ecdfae;border-radius:10px;padding:12px 14px;margin:8px 0 4px}
+
+/* 风险温度打分：5格严重度条，替代之前的四色卡片网格 */
+.risk-rows{display:flex;flex-direction:column;gap:2px;margin:10px 0}
+.risk-row{display:grid;grid-template-columns:200px 90px 1fr;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.risk-row:last-child{border-bottom:0}
+.risk-label{font-size:13.5px;font-weight:600}
+.risk-detail{font-size:12.5px;color:var(--muted)}
+.severity{display:inline-flex;gap:2px}
+.severity i{width:15px;height:9px;border-radius:2px;background:#eceef1;display:block}
+.severity.low i:nth-child(-n+2){background:var(--soft-green)}
+.severity.mid i:nth-child(-n+3){background:var(--soft-red)}
+.severity.high i{background:#8b1f10}
+#risk .hitbar .h{background:var(--soft-green)}
+#risk .hitbar .p{background:var(--soft-red)}
+#risk .hitbar .m{background:var(--amber)}
+@media(max-width:640px){.risk-row{grid-template-columns:1fr;gap:4px}}
+
+/* Setup / 机会扫描：方法分组标签 + Leader对比 */
+.method-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--blue);
+  background:var(--blue-bg);border:1px solid #c3d6f5;border-radius:5px;padding:3px 8px;margin:18px 0 4px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0}
+.compare-grid h4{margin:0 0 6px;font-size:14px;font-weight:800}
+.compare-grid h4 small{font-weight:600;color:var(--muted);font-size:12px}
+@media(max-width:760px){.compare-grid{grid-template-columns:1fr}}
+
+/* 对账清单：预判 vs 收盘核对 */
+.ledger-table td.pending{color:var(--muted);font-style:italic}
+
+/* 攻守记分板：统一表格，避免卡片+小结拆散的观感 */
+.scoreboard-table td.status-met{color:var(--green);font-weight:700;background:var(--green-bg)}
+.scoreboard-table td.status-unmet{color:var(--muted)}
+.scoreboard-table td.status-triggered{color:var(--red);font-weight:700;background:var(--red-bg)}
+.scoreboard-table td.status-safe{color:var(--green);font-weight:700;background:var(--green-bg)}
+.scoreboard-table td.type-col{color:var(--muted);font-size:12.5px;white-space:nowrap}
+
+@media(max-width:760px){.bar-row{grid-template-columns:88px 56px 1fr}}
+
+@media(max-width:900px){.grid,.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .wrap{padding:20px 12px 40px}
+  header{padding:18px}
+  h1{font-size:26px}
+  .grid,.checks{grid-template-columns:1fr}
+  .regime-triggers{flex-direction:column}
+  table{display:block;overflow-x:auto;white-space:nowrap}
+}
+
+
+
+/* 2026-07-28 Vic：本日迭代 = 左右对照（左迭代/右新规则），整表白底，
+   类别只靠最左那道细色条，不写「对/错/形态」字样 */
+.iter-table{width:100%;border-collapse:collapse;margin:10px 0;background:#fff;table-layout:fixed}
+.iter-table th{background:#e7ecf3;font-size:12.5px;font-weight:700;text-align:left;padding:7px 10px}
+.iter-table th:first-child{width:6px;padding:0}
+.iter-table td{background:#fff;border-top:1px solid var(--line);padding:10px;
+  vertical-align:top;font-size:13.5px;line-height:1.75}
+.iter-table .it-lesson{width:56%}
+.iter-table .it-rule{width:44%}
+.it-bar{width:6px;padding:0!important;border-top:none!important}
+.it-good{background:#2e7d4f!important}
+.it-bad{background:#c0392b!important}
+.it-adjust{background:#c9a227!important}
+.it-pattern{background:#5b6b7a!important}
+.it-none{color:var(--muted)}
+/* 修正规则里的状态色块沿用（如仍有旧数据渲染） */
+.corr-mark{display:inline-block;min-width:34px;font-size:11.5px;font-weight:800;
+  padding:1px 6px;border-radius:3px;text-align:center;margin-right:4px}
+.corr-keep{background:#e3f2e9;color:#2e7d4f}    .corr-adjust{background:#fdf1d8;color:#9a7b0b}
+.corr-fix{background:#fbe4e1;color:#c0392b}     .corr-reverse{background:#e8eaed;color:#5b6b7a}
+
+/* 2026-07-28 Vic：「延续 如果是 用绿色标签」 */
+.yn{display:inline-block;min-width:30px;padding:2px 9px;border-radius:4px;
+  font-size:12px;font-weight:800;text-align:center}
+.yn-yes{background:#e3f2e9;color:#2e7d4f}
+.yn-no{background:#eceef1;color:var(--muted)}
+.src-note{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+
+/* 2026-07-28 Vic：明日前瞻给个白底，容易阅读 */
+.outlook-list{max-width:var(--measure);background:#fff;border:1px solid var(--line);border-radius:8px;
+  margin:10px 0 0;padding:14px 16px 14px 38px;list-style-position:outside}
+.outlook-list li{margin:0 0 20px;line-height:1.9}
+.outlook-list li:last-child{margin-bottom:0}
+
+/* 2026-07-28 Vic：方法论块用黄色，跟蓝色的「小结」区分（黄=怎么做/规则，蓝=发生了什么） */
+.callout.co-method{background:#fff8e1;border-left-color:#d9b64a}
+.callout.co-method>strong{color:#9a7b0b}
+
+/* 2026-08-01：周报的 Cross-validation 三色块（确认=绿 / 分歧=红 / 主结论=黄） */
+.callout.co-good{background:#f2f9f5;border-left-color:#2e7d4f}
+.callout.co-good>strong{color:#2e7d4f}
+.callout.co-warn{background:#fdf3f2;border-left-color:#c0392b}
+.callout.co-warn>strong{color:#c0392b}
+
+/* 2026-08-01：仓位治理标题（缺持有理由/止损的仓位单列一节，硬性规则） */
+.gov-head{color:#c0392b}
+
+/* 2026-08-11：今日退出执行表标题（Vic 点名要出的标的，「单独拉一张」）。
+   跟 .gov-head 同色系但用较浅那档红——它是「已决定要出」不是「缺东西」，
+   不该跟仓位治理抢注意力。配色沿用 --amber（2026-07-06 起 = 浅红，不是黄）。 */
+.exit-head{color:#b5574a}
+
+
+/* 2026-08-06：离散度卡片 + 闸门表副行（Vic：「（盘前+0.33%）字样直接换一行」）*/
+td .sub{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+td .big{font-size:19px;font-weight:600;color:var(--text);line-height:1.35;margin:2px 0}
+.callout.co-amber{background:#fff8e1;border-left-color:#d9b64a}
+.callout.co-amber>strong{color:inherit}
+.callout.co-green{background:#eef8f2;border-left-color:#2e7d5c}
+.callout.co-green>strong{color:#2e7d5c}
+.callout.co-blue{background:#eef4fd;border-left-color:#2563eb}
+.callout.co-blue>strong{color:#2563eb}
+
+/* 对账事前概率（2026-08-08）：prob-live = 真正有不确定性的判断（40–80%），
+   prob-anchor = 框架级防线（>=85%，每份限1条），prob-disc = 纪律条目不计分。
+   刻意不用红绿——概率高低不是好坏，是难度；红绿留给「对账」和 Brier 两列。 */
+.prob-live   { font-weight:600; color:var(--text); }
+.prob-anchor { font-weight:600; color:var(--muted); border-bottom:1px dotted var(--line); }
+.prob-disc   { font-size:.82em; color:var(--muted); }
+tr.ledger-disc td { background:var(--bg); color:var(--muted); }
+.brier-line { margin:10px 0 2px; font-size:.92em; color:var(--muted);
+              border-left:3px solid var(--line); padding-left:10px; }
+
+/* 离散度刻度条（2026-08-10 Vic：「这个表格我不会读」）——先给档位和人话，
+   再用一条三段刻度告诉他今天落在哪一段，最后才是原始数字。 */
+.disp-scale{margin:10px 0 14px}
+.disp-bar{position:relative;display:flex;height:10px;border-radius:6px;overflow:hidden}
+.disp-bar .seg{display:block;height:100%}
+.disp-bar .s-idx{background:#cfe6da}
+.disp-bar .s-mix{background:#d9e3f5}
+.disp-bar .s-stk{background:#f2ddd3}
+.disp-pin{position:absolute;top:-4px;width:3px;height:18px;background:var(--text);
+          border-radius:2px;transform:translateX(-1.5px)}
+.disp-ticks{display:flex;justify-content:space-between;margin-top:5px;
+            font-size:11.5px;color:var(--muted)}
+
+/* 2026-08-18 Vic：「小结还是有小点」——他圈的是「今晚要动的：」这种**小标题**，
+   它是分组标题不是条目，却和下面的条目一样挂了项目符号，读起来像漏了内容的空条目。
+   co-head = 冒号结尾的短行，取消悬挂缩进和符号、加粗留白。*/
+.co-head{padding-left:0;text-indent:0;margin:14px 0 10px;font-weight:600}
+/* 2026-08-18 Vic：「需要执行的仓位，在上面表格里也标识黄色底」——
+   红=风险（止损缺失/错值/缓冲不足），黄=今天要动手（peel/退出/移止损）。
+   两者分开：一个是「会被打掉」，一个是「该下单了」。*/
+tr.row-act td{background:var(--amber-bg,#fff6e0)}
+
+/* ══════════════════════════════════════════════════════════════════
+   2026-08-19 Vic 三条结构改动
+   ① 七只指数集中到一处（idx-chart / 表格在 03 指数闸门）
+   ② 信号灯从整块色卡改成表格（sig-table）——长文本上整块底色等于给整段涂色
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 指数 ATR 横轴图 ───────────────────────────────────────────── */
+.idx-chart{margin:0 0 14px;padding:14px 16px 10px;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px}
+.idx-svg{width:100%;height:auto;display:block;overflow:visible}
+.idx-svg .idx-track{stroke:var(--line);stroke-width:.5}
+.idx-svg .idx-gl{stroke-width:.45;stroke-dasharray:1.6 1.4}
+.idx-svg .idx-gl.gl-green{stroke:var(--green)}
+.idx-svg .idx-gl.gl-red{stroke:var(--red)}
+.idx-svg .idx-gl.gl-mid{stroke:var(--muted);stroke-dasharray:1 1.6}
+.idx-svg .idx-gl-lab{font-size:2.6px;font-weight:700;letter-spacing:.02em}
+.idx-svg .idx-gl-lab.gl-green{fill:var(--green)}
+.idx-svg .idx-gl-lab.gl-red{fill:var(--red)}
+.idx-svg .idx-gl-lab.gl-mid{fill:var(--muted)}
+.idx-svg .idx-tk{font-size:3.4px;font-weight:700;fill:var(--text)}
+.idx-svg .idx-ma50{stroke:var(--muted);stroke-width:.55}
+.idx-svg .idx-ma50-lab{font-size:2.2px;fill:var(--muted)}
+.idx-svg .idx-dot{stroke:var(--panel);stroke-width:.5}
+.idx-svg .idx-dot.dot-green{fill:var(--green)}
+.idx-svg .idx-dot.dot-amber{fill:var(--amber)}
+.idx-svg .idx-dot.dot-red{fill:var(--red)}
+.idx-svg .idx-dot.dot-ref{fill:var(--muted)}
+.idx-svg .idx-val{font-size:2.8px;font-weight:700}
+.idx-svg .idx-val.dot-green{fill:var(--green)}
+.idx-svg .idx-val.dot-amber{fill:var(--amber)}
+.idx-svg .idx-val.dot-red{fill:var(--red)}
+.idx-svg .idx-val.dot-ref{fill:var(--muted)}
+.idx-legend{margin:8px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+.idx-legend b{color:var(--text)}
+
+/* ── ② 信号灯表格 ────────────────────────────────────────────────── */
+.sig-table{margin:0 0 14px}
+/* 2026-08-20 Vic：「我不喜欢中英重复」——维度列去掉中文，只留英文键名。
+   原来的 sig-en 小字副标题随中文一起退役。 */
+.sig-table td.sig-dim{white-space:nowrap;vertical-align:top;padding-top:11px;
+  font-size:11px;letter-spacing:.07em;font-weight:700;color:var(--muted)}
+/* 「挡位没有居中」——表头和格子一起居中，之前只有 td 居中，th 靠左，两行对不上。 */
+.sig-table th.sig-lv-h{text-align:center}
+.sig-table td.sig-lv{text-align:center;vertical-align:top;padding-top:11px;
+  font-weight:800;font-size:13px}
+/* 🔴 2026-08-19 Vic：「今日信号灯 染色全行吧，中得话就白色」——
+   底色从「只染档位那一格」改成**整行**，而且 **mid 不染色**。
+   mid 留白是这条规则的重点：四格里通常两三格是中档，
+   **只有 low / high 上色，颜色才重新变回信号**（同 8/18 持仓表、
+   8/19 A级候选表退役整行底色的那条：铺满 = 等于没标）。 */
+.sig-table tr.sig-row.low  > td{background:var(--green-bg)}
+.sig-table tr.sig-row.high > td{background:var(--red-bg)}
+.sig-table tr.sig-row.mid  > td{background:transparent}
+.sig-table td.sig-lv.low{color:var(--green)}
+.sig-table td.sig-lv.mid{color:var(--muted)}
+.sig-table td.sig-lv.high{color:var(--red)}
+.sig-table td.sig-txt{line-height:1.72;vertical-align:top}
+
+/* 🔤 2026-08-23 段间距对齐老师那份（Vic：「用他的段落宽度和间距」）。
+   量出来的病灶不在 p —— 这些报告的正文其实是 callout 里的 <div>/<li>，
+   实测**上 6px、下 0px**，段与段几乎贴在一起（这就是他说的「挤在一起」）。
+   老师那份段间 24px。这一段**故意放在文件最末尾**：前面两次都栽在
+   「新规则加在前面、旧的 max-width/margin 排在后面把它盖回去」。 */
+.callout p, .callout > div, .co-item, .outlook-list li, .ad-list li{
+  margin:0 0 24px; line-height:1.95}
+.callout p:last-child, .callout > div:last-child, .co-item:last-child{margin-bottom:0}
+.callout{padding:24px 28px}
+li{margin:0 0 24px; line-height:1.95}
+
+/* 🔤 2026-08-23 第五轮（Vic：「看我标识，没有看到任何改动」+ 「你做完自己打开 html 检查下再给我」）。
+   他的箭头指的三处（闸门表说明列 / 灰色注释块 / 命中率表）全在**没被上一轮碰到的 70%** 里：
+   实测全页 13560 字中 9481 字（70%）仍是 12~15.6px / 行距 1.75，
+   只有 callout 那 4079 字换成了老师的 17px / 1.95。
+   但**不能把表格也改成 17px** —— 实测老师的 td 就是 14.4px，跟我的 14px 基本一致。
+   他整页 78% 的字在 17px，是因为他几乎没有表格（表内 560 字 vs 我 7794 字），不是字更大。
+   真正的差距是**行内留白**：他 td padding 16px、行高 1.8；我 13px。
+   还有灰色注释掉到 12px / 行距 1.7，比正文小太多，读起来是另一份文件。 */
+th,td{padding:16px 16px;line-height:1.8}
+.src-note,.note,.muted,small{font-size:14px;line-height:1.9}
+.iter-table td,.iter-table .it-lesson,.iter-table .it-rule{font-size:14.5px;line-height:1.85;padding:16px}
+.iter-table th{font-size:13px;padding:12px 16px}
+.brier-line{font-size:15px;line-height:1.9}
+
+/* 🔤 2026-08-23 定案（Vic：「我要改成一样宽，我需要报告右边对齐，不要再参考老师了，
+   我需要右边也对齐，所以区域左右一样宽才对」）。
+   前五轮一直在两个目标之间来回：一边想要老师那种舒服的正文行宽（836px），
+   一边想要宽表不被挤。折中的结果是**文字 836 / 表格 371~1276**，右边全是参差的。
+   **Vic 的判断是对的：一份报告的可读性，边缘整齐比单行字数更重要。**
+   现在只有一个宽度：容器 1200 − padding 64 = **内容 1136px**，
+   段落 / callout / 列表 / 全部表格一律 100%，左右两边都落在同一条线上。
+   （表格因此拿回 1136px，比 Vic 用了几周的那版 1120px 还宽一点，不会再挤。）
+   行距 1.95、段距 24px、td padding 16px 这些留白参数保留 —— 那几条本来就是对的。 */
+.wrap > *, .callout, table, .outlook-list, .ad-list, .grid, .checks{max-width:none;width:100%}
+h1{max-width:none}
+
+/* 🔤 2026-08-23 收口（Vic：「强调你放同色，需要强调就加粗体」）。
+   黄框里历史上累积了三处用颜色做强调的规则（.disc-item strong / .ad-label /
+   .co-amber>strong），加上我上一版加的 #6b5410，一个框里能出现四种黄褐色。
+   **强调只用字重，颜色一律继承正文。**这一段放最后，防止将来又有更具体的规则盖回去。 */
+.action-directive, .action-directive *,
+.callout.co-amber, .callout.co-amber *{color:var(--text)}
+.action-directive strong, .action-directive b,
+.callout.co-amber strong, .callout.co-amber b{font-weight:700}
+
+/* 🔤 2026-08-23 Vic：「周报感觉字体挺不统一的，和日报差很多」。
+   量下来主字号规格其实一样（表格 14/1.8、正文 17/1.95、H2 26）——
+   不统一来自**周报独有的四个小组件**：trend-tag 12px、risk-label 13.5px、
+   type-col 12.5px、strong.up 18px。它们夹在 14px 表格和 17px 正文之间，
+   一页里出现 5 个相邻但不相等的字号，读起来就是"花"。
+   收敛到共用的三档：标签 13px / 表格 14px / 正文 17px。 */
+.trend-tag,.risk-label{font-size:13px;line-height:1.8}
+.type-col{font-size:14px;line-height:1.8}
+strong.up,strong.down{font-size:inherit}
+
+/* 🔤 2026-08-23 Vic：「标签溢出了」。.toc 是 flex + overflow-x:auto 的单行横向滚动条，
+   章节一多就有一半藏在右边看不见（而且滚动条被 ::-webkit-scrollbar{height:0} 隐藏了，
+   连"可以滑"这个提示都没有）。改成允许换行：宁可占两行，也不要藏起来。 */
+.toc{flex-wrap:wrap;overflow-x:visible;row-gap:3px;padding-bottom:8px}
+
+/* 「本周五个核心结论」（Vic：「一堆黑字在一起一整块，又长又多」）。
+   builder 本来就支持「标题句|支撑句」拆成 kt-head / kt-body，只是我一直没用竖线，
+   五条全写成一整坨。这里把两层的视觉差拉开：标题句大一号，支撑句降到 15px 常规字重，
+   并且**支撑句里的粗体不再加粗**（一段里再嵌粗体就又变成黑块了）。 */
+.kt-head{font-weight:700;font-size:17.5px;line-height:1.9;display:block}
+.kt-body{margin-top:10px;color:var(--text);font-size:15px;line-height:1.95;font-weight:400}
+.kt-body strong,.kt-body b{font-weight:600}
+.kt-item{margin:0 0 30px}
+
+/* 回到顶部（Vic：「日报周报都增加中途 back to top」）——报告很长，
+   目录在顶部 sticky，但滚到一半想回去只能一直往上滑。 */
+#to-top{position:fixed;right:26px;bottom:26px;z-index:60;display:none;
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;
+  box-shadow:0 8px 22px rgba(15,23,42,.14)}
+#to-top:hover{color:var(--blue);border-color:#c3d6f5}
+#to-top.on{display:block}
+@media(max-width:640px){#to-top{right:14px;bottom:14px}}
+
+/* 🧭 今日核心脉络 · 30 秒速读（2026-12-04 Vic：「我的盘前开头要有这样高质量的总结」）——
+   排在标题正下方、今日主线之前。代码灰底等宽、涨跌沿用全局红绿二元。 */
+.pulse{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;
+  background:var(--panel);padding:14px 18px 6px;margin:18px 0 6px}
+.pulse .pl-label{font-size:17px;font-weight:800;color:var(--text)}
+.pulse .pl-src{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.pulse ol{margin:0;padding-left:22px}
+.pulse li{margin:0 0 10px;line-height:1.95;font-size:15px;color:var(--text)}
+.pulse li strong{font-weight:800}
+.pulse .pt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;font-weight:700;
+  background:#f1f3f6;border:1px solid var(--line);border-radius:5px;padding:0 4px;white-space:nowrap}
+.pulse .pn{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;font-weight:700;white-space:nowrap}
+.pulse .pn.up{color:var(--green)}
+.pulse .pn.dn{color:var(--red)}
+/* v2（2026-12-14 Vic「30 秒速读根本就是堆数字，没有总结也没有写脉络」）：先一句话讲清今天这条线 */
+.pulse .pl-sum{margin:0 0 12px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;
+  font-size:16px;line-height:1.9;font-weight:700;color:var(--text)}
+.pulse .pl-sum .pl-k{display:inline-block;margin-right:8px;padding:0 9px;border-radius:999px;
+  background:var(--blue);color:#fff;font-size:12px;font-weight:800;line-height:1.8;vertical-align:2px}
+
+/* 🔴 今日主线（2026-08-28 Vic：「我读盘前都没注意你判断了软件」）——
+   判断写在 04 新闻里、行动层只剩一句「不要抢」，等于没写。这一条排在标题正下方、
+   信号灯之前，固定三段：哪一层会被重定价 / 能不能碰 / 不能碰是被哪道闸门挡的。
+   配色沿用全局红绿二元（不引入第三种色相，见 2026-07-07 定案）。 */
+.mainline{border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;
+  background:var(--panel);padding:14px 16px;margin:18px 0 6px}
+.mainline.ok{border-left-color:var(--green)}
+.mainline .ml-label{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--muted);
+  display:block;margin-bottom:6px}
+.mainline .ml-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.mainline .ml-sector{font-size:17px;font-weight:800;color:var(--text)}
+.mainline .ml-flag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;
+  background:var(--red-bg);color:var(--red)}
+.mainline.ok .ml-flag{background:var(--green-bg);color:var(--green)}
+.mainline .ml-reason{font-size:15px;color:var(--text);max-width:var(--measure)}
+.mainline .ml-note{font-size:14px;color:var(--muted);margin-top:4px;max-width:var(--measure)}
+
+/* 📅 月报 v2 横条图（2026-10-01 建，对标老师月报「同图等比例、零轴 50%」）。
+   零轴固定在正中，正收益向右（绿）、负收益向左（红）；每张图按自己的最大绝对值定比例 ——
+   跨图不比长度，这句话写在每张图的图注里（render_report.build_month_bars）。
+   只加新类名，不改 .bar-row / .bar-track 原有规则（盘前盘后没在用，但别动别人的东西）。 */
+.bar-track.zero-mid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;
+  background:#c9ced6;z-index:1}
+.month-chart .bar-row{margin:6px 0}
+.month-chart .bar-row.bench .lbl,.month-chart .bar-row.bench .val{color:var(--muted);font-weight:800}
+.month-chart .bar-row.bench .bar-track .b{opacity:.45}
+.month-lede{margin:0 0 14px}
+ul.month-src{padding-left:22px;margin:0 0 18px}
+ul.month-src li{margin:0 0 10px;line-height:1.85}
+
+</style>
+</head>
+<body data-report-type="premarket"><main class="wrap">
+<header>
+  <div class="eyebrow">美股盘前监控 · 2026-12-21 · 2026-12-21（周一）SGT 傍晚 · 定时接力版 · 口径日 ＝ 2026-12-18（周五）美股收盘</div>
+  <h1>盘前 · 2026-12-21</h1>
+  
+  
+</header>
+<div class="pulse"><div class="pl-label">今日核心脉络 · 30 秒速读</div><div class="pl-src">收盘＝口径日 12-18（周五） · 盘前读数取到美东 04:02（SGT 17:02） · 温度 / 收盘 / RSI 长桥，盘外 moomoo</div><p class="pl-sum"><span class="pl-k">一句话</span>周五连涨第三天，可领头的从芯片换成了软件网安：美光财报后被卖、存储拖住芯片，富国唱多把网安推了上去。周末参议院通过芯片出口管制、今天众议院表决，盘前英伟达没跌、网安接着涨——今天看这一棒接不接得住，和众议院那一票。</p><ol><li><strong>第三天还在涨，领头的换了人：</strong>美光财报后被卖、存储跟着跌，芯片这头停了（见 01）：<span class="pt">SMH</span> <span class="pn up">+0.50%</span>，存储 <span class="pt">DRAM</span> <span class="pn dn">−5.50%</span>；软件 <span class="pt">IGV</span> <span class="pn up">+3.19%</span>、网安 <span class="pt">CIBR</span> <span class="pn up">+4.27%</span> 接了棒。说明这三天不是一个板块在拉，而是在轮——今天看软件网安这一棒稳不稳。</li><li><strong>网安有消息撑着，盘前还在加：</strong>富国把网安列成明年软件里最看好的一组、上调了几只的目标价（见 01），周五网安成分中位 <span class="pn up">+4.60%</span>；盘前中位又是 <span class="pn up">+3.09%</span>，<span class="pt">PANW</span> <span class="pn up">+3.05%</span>、<span class="pt">CRWD</span> <span class="pn up">+3.46%</span>。两天叠起来已经不小——所以今天看高开之后站不站得住。</li><li><strong>芯片管制过了参议院，英伟达盘前没跌：</strong>参议院周日凌晨一致同意通过芯片出口管制一揽子，众议院今天表决（见 01）。盘前 <span class="pt">NVDA</span> <span class="pn up">+2.06%</span>、存储成分中位 <span class="pn up">+1.20%</span>，韩国 <span class="pt">EWY</span> <span class="pn up">+1.97%</span>——意味着市场暂时没把它当成新的利空；今天看众议院过不过、文本里写了什么。</li><li><strong>修复又进了一步，还差十天那条：</strong>连涨三天把超卖的那批又拉回来一些：T2108 26.52 → 30.61，强势主题 11/45，涨 4%+ 516 / 跌 4%+ 228。可是比周四窄，十天累计还是跌的多——所以档位没变；关键是这周能不能把十天那条补上。</li><li><strong>短周，数据都挤在周三：</strong>这周只有三个完整交易日，周四提前收盘、周五休市；通胀、增长、耐用品订单几份数据都在周三（见 01）。今天还有纳指换成分生效——所以今天的看点在板块换手和众议院，宏观要等周三。</li></ol></div>
+<div class="mainline ok"><span class="ml-label">今日主线</span><div class="ml-row"><span class="ml-sector">网安（CIBR）：周五重新过双闸 —— 贴着新高的从 5 只到 12 只（PANW · FTNT · NET · NTSK 等），新高占比 22.7% → 54.5%</span><span class="ml-flag">能碰</span></div><div class="ml-reason"><strong>网安 RS 77.3% → 86.4%、新高占比 22.7% → 54.5%</strong>（门槛 RS ≥65% 且新高 ≥45%）—— 周五 CIBR +4.27%，12/11 那份掉出之后第一次回来；媒体给的说法是富国上调目标价、AI 驱动的攻击增多（见 01）。别的组没有过的：避风港新高 55.6%、RS 只有 11.1%；Quantum、Power Grid 的 RS 在 90% 以上、新高 0%。<strong>今天的 A / B 里没有网安票</strong>：两池里的网安票 RPD / SAIL 只卡在离 9EMA 太远（RPD +1.20 ATR、SAIL +1.31 ATR），AKAM / BB / LSCC / NTSK / S 还卡延伸 —— 主线里回踩才买，今天等的是回踩。</div><div class="ml-note">⛔ 停建只剩 AI 硬件一条：SMH 还在 50MA 下方 3.5%；<strong>软件网安那条周五解除了</strong>（IGV 站回 50MA、在上方 2.1%，CIBR 在上方 14.3%），生科那条上周四解除。<br>🛒 主线里回踩才买 —— 两问②答「有」：主线组里正在回踩 / 刚收回 2 只（ESTC · QLYS），在跑 15 只（AVPT · BB · FFIV · FROG · FTNT · LSCC · NET 等），回踩＝加仓位置；BUG · NTSK · PANW · OKTA · ZS 这五只你已经持有。重入闸门表里今天有 VEEV（12/18 收回 9EMA 第 1 天）；你 12/17 卖掉的 AKAM 也在这一组，重新买先过重入闸门。档位半仓。</div></div>
+<nav class="toc" aria-label="章节导航"><a href="#signal">信号灯</a><a href="#risk">动能打分</a><a href="#breadthscore">市宽打分</a><a href="#ftd">FTD</a><a href="#macro">宏观</a><a href="#gate">指数闸门</a><a href="#news">消息</a><a href="#positions">持仓</a><a href="#wrapup">今日定位</a><a href="#setup">机会扫描</a><a href="#pullback">Pullback</a></nav>
+<section id="news"><h2>01 宏观消息</h2><h3>A · 今日盘前重点消息</h3><ul style="padding-left:20px"><li style="margin:0 0 7px">🏛️ <strong>参议院周日凌晨一致同意通过芯片出口管制一揽子，众议院今天表决</strong>：AI OVERWATCH / Chip Security / MATCH 三个法案，外加限制模型蒸馏、提高违规罚则两项；原本挂在年度国防授权法上，那个法案六十多年来头一回没过，才改走一致同意。文本是连夜谈的、还没公布；众议院今天按要三分之二多数的程序表决，过了送总统（CNBC · Fox Business · Al Jazeera · investingLive · Yahoo 转 Politico）。NVDA 周五 +2.50%、周日夜盘 +1.86%；AMD 夜盘 +0.04%、SMH +0.16%（美东周一 04:00 收）。</li><li style="margin:0 0 7px">🇺🇸 <strong>特朗普周五两条：说「想」开除美联储理事库克；威胁撤出驻韩美军</strong>：在海湖庄园被问会不会开除库克，他答「I&#x27;d like to」，说她不称职、美联储本该降息；白宫一个小组这周刚就她的去留开过会，最高法院 6 月判过总统不能因为政策分歧开除理事（华盛顿邮报 · ABC · Yahoo 转彭博）。同一天他见李在明，说除非韩国多付驻军费、消掉对美顺差就撤军；会面没有新协议，韩方说继续谈（路透 · Fox）。12/19–12/20 没查到他跟市场相关的新帖。EWY 周五 −2.64%、周日夜盘 +1.82%；TLT 周五 +0.10%。</li><li style="margin:0 0 7px">🚀 <strong>周五连涨第三天，媒体说是两年来最好的三天</strong>：标普 +1.46%、一周 +3.33%，纳指一周 +5.5%（12/19 盘后已写；ic.com · Longbridge 转 CNBC）。VOO +1.48%、QQQ +1.57%、IWM +0.71%、SMH +0.50%，MU 财报后 −6.22%；VIX 20.38 → 17.76。周五是四巫日 ＋ 标普季调，成交是机械盘撑大的。</li><li style="margin:0 0 7px">🛡️ <strong>周五网安领涨，媒体给了两条说法</strong>：富国在 2027 年软件展望里把网安列成最看好的一组，上调 ZS / PANW / OKTA 的目标价；银行、保险、发卡机构近几个月被 AI 驱动的攻击打得多（HK MoneyClub · TokenPost · roic.ai）。PANW 12/17 宣布收购 Clutch Security，周五收在新高。CIBR 周五 +4.27%、IGV +3.19%；周日夜盘 PANW +2.86%、ZS +3.36%、OKTA +3.52%、NTSK +3.08%、BUG +3.01% —— 这五只你都持有。</li><li style="margin:0 0 7px">🤖 <strong>Anthropic 今天进纳指 100</strong>：ANT 周五 +12.78%、收 155.07 美元，媒体说是新高、市值过 2 万亿美元；摩根大通估指数基金要买约 190 亿美元，这些被动买盘要在周五收盘前买完，1–2 月还有几批解禁（CNBC · investingLive · FXStreet · Yahoo）。ANT 周日夜盘 −3.25%。同批加入 GM · HLT · KMB · MDLN，剔除 ALNY · CRWV · DXCM · MCHP · ODFL（Nasdaq 12/11 新闻稿转载）。</li><li style="margin:0 0 7px">🌏 <strong>亚洲周一跟涨</strong>：日经 +1.58% 收 61,438.76；KOSPI +2.72% 收 5,290.34，有报道说韩国的股市稳定基金已经启动（出自金融监督院长，规模细节没公布）；台湾加权约 +2.8%（TradingView · TokenPost · Longbridge · Futu 转述）。EWJ 周日夜盘 +0.80%、TSM +1.85%。</li><li style="margin:0 0 7px">⚔️ <strong>海湾：霍尔木兹又有一艘散货船和一艘油轮被击中起火</strong>，周一早盘布油约 90.5 美元、WTI 约 81.2 美元，涨约 0.5%；上周布油涨约 6%（3news · newsquawk · Global Banking &amp; Finance）。USO 周五 +0.44%、周日夜盘 −0.71%。</li><li style="margin:0 0 7px">🏦 <strong>周五密歇根消费者信心 12 月终值 56.4，高于初值 55.7</strong>，1 年通胀预期 3.5%、5 年 3.2%（12/19 盘后已写）。10 年期 4.97% → 4.98%、TLT +0.10%、UUP +0.49%。<strong>这周的数据都挤在周三</strong>：12-23 08:30 ET · 21:30 SGT 11 月 PCE ＋ 三季度 GDP 第三次估计 ＋ 耐用品订单，核心 PCE 环比预期 +0.2% 上下（newsquawk · tradingeconomics）。</li><li style="margin:0 0 7px">📅 <strong>圣诞短周，只有三个完整交易日</strong>：12-24 13:00 ET · 12-25 02:00 SGT 提前收盘、12/25 休市；今天中国 12 月 LPR（预期不动）；SSNC 今天收盘进标普 400、12/22 生效（标普道琼斯指数新闻稿）；财报 12/22 盘前 PAYX、盘后 KBH，你的持仓里没有这周出财报的（财报日历沿用 12/17 那份）。PAYX 周五 +1.83%、KBH −2.61%。</li><li style="margin:0 0 7px">🪙 <strong>比特币现货 ETF 周五转成净流入 1,260 万美元</strong>，结束连着六天、合计约 11.5 亿美元的净流出；以太坊现货 ETF 净流入 4,300 万（KuCoin 转 Farside · cryptonews）。IBIT 周五 −0.88%、周日夜盘 −0.70%；ETHA +0.45%、夜盘 −0.44%。</li></ul><h3>B · 本周重大事件</h3><table class="cal-table"><thead><tr><th>周一 12/21（今天）</th><th>周二 12/22</th><th>周三 12/23</th><th>周四 12/24</th><th>周五 12/25</th><th>之后</th></tr></thead><tbody><tr><td><ul class=cal-list><li class="cal-i hot"><span class="cal-ic" title="指数板块">📈</span>⭐<strong>众议院表决芯片出口管制一揽子</strong>（参议院周日凌晨已过）</li><li class="cal-i"><span class="cal-ic" title="指数板块">📈</span>纳指 100 年度调整开盘前生效（加 ANT · GM · HLT · KMB · MDLN）；中国 12 月 LPR</li></ul></td><td><ul class=cal-list><li class="cal-i"><span class="cal-ic" title="指数板块">📈</span>谘商会消费者信心 12-22 10:00 ET · 23:00 SGT</li><li class="cal-i"><span class="cal-ic" title="个股公司">🏢</span>盘前 PAYX；盘后 KBH</li></ul></td><td><ul class=cal-list><li class="cal-i hot"><span class="cal-ic" title="指数板块">📈</span>⭐<strong>11 月 PCE ＋ 三季度 GDP 第三次估计 ＋ 耐用品订单</strong> 12-23 08:30 ET · 21:30 SGT</li><li class="cal-i"><span class="cal-ic" title="指数板块">📈</span>新屋销售 10:00 ET · 23:00 SGT</li></ul></td><td><ul class=cal-list><li class="cal-i hot"><span class="cal-ic" title="指数板块">📈</span>⭐<strong>提前收盘</strong> 12-24 13:00 ET · 12-25 02:00 SGT</li></ul></td><td><ul class=cal-list><li class="cal-i hot"><span class="cal-ic" title="指数板块">📈</span>⭐<strong>圣诞休市</strong></li></ul></td><td><ul class=cal-list><li class="cal-i"><span class="cal-ic" title="指数板块">📈</span>12/28–12/31 今年最后四个交易日；2027/01/01 元旦休市</li></ul></td></tr></tbody></table><div class="cal-legend"><span class="cal-lg"><i>🏢</i>个股公司</span><span class="cal-lg"><i>📈</i>指数板块</span><span class="cal-lg cal-lg-hot"><i>⭐</i>＝重要</span></div></section><section id="macro"><h2>02 宏观环境</h2><h3>A · 离散度</h3><div class="callout co-green"><strong>指数主导（比值 0.52）</strong><div class="co-list"><div class="co-item"><strong>板块之间几乎没有分化。</strong> 十一个板块的收益挤在一条窄带里（横截面标准差 0.77），而指数自己动了 1.48%——<strong>板块的差异比指数的动作还小。</strong></div><div class="co-item"><strong>这种环境里，挑对板块赚不到多少超额收益，跟着指数走的性价比更高。</strong></div><div class="co-item"><strong>闸门 / 广度 / VIX 这类市场级信号现在是可用的</strong>——在「选股主导」档里它们的信息量极低。</div></div></div><div class="disp-scale"><div class="disp-bar"><i class="seg s-idx" style="width:33.3%"></i><i class="seg s-mix" style="width:33.3%"></i><i class="seg s-stk" style="width:33.4%"></i><b class="disp-pin" style="left:11.6%"></b></div><div class="disp-ticks"><span>指数主导 &lt;1.5</span><span>混合 1.5–3</span><span>选股主导 &gt;3</span></div></div><table class="fixed-cols"><tbody><tr><td><div class="sub">今天的比值</div><div class="big">0.52</div><div class="sub">一年 5 分位（中位 1.73）</div></td><td><div class="sub">板块横截面标准差</div><div class="big">0.77</div><div class="sub">一年 35 分位 · 中位 0.91</div></td><td><div class="sub">指数当日涨跌</div><div class="big">1.48%</div><div class="sub">比值的分母</div></td><td><div class="sub">隐含相关性 COR1M</div><div class="big">12.70</div><div class="sub">COR3M 13.38 · 越低=个股越各走各的</div></td></tr></tbody></table><div class="callout"><strong>仍是「指数主导」</strong>：个股标准差 1.35 → <strong>0.77</strong>（35 百分位）、比值 0.41 → <strong>0.52</strong>（5 百分位）—— 指数动 1.48%；隐含相关 COR1M 16.81 → <strong>12.70</strong>。</div><h3>B · 其他资产</h3><table class="fixed-cols xasset"><colgroup><col style="width:9%"><col style="width:31%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="">代码</th><th class="">资产</th><th class="num">夜盘/盘前</th><th class="num">1 日 RS</th><th class="num">5 日 RS</th><th class="num">20 日 RS</th></tr></thead><tbody><tr><td><strong>CL=F</strong></td><td>WTI 原油期货</td><td class="num dn">-0.51%</td><td class="num dn">-1.08%</td><td class="num up"><strong>+2.44%</strong></td><td class="num dn">-3.40%</td></tr><tr><td><strong>NQ=F</strong></td><td>纳指 100 期货</td><td class="num up">+0.54%</td><td class="num up">+0.09%</td><td class="num up"><strong>+2.22%</strong></td><td class="num up">+2.60%</td></tr><tr><td><strong>ES=F</strong></td><td>标普 500 期货</td><td class="num up">+0.31%</td><td class="num">0.00%</td><td class="num dn"><strong>-0.05%</strong></td><td class="num dn">-0.41%</td></tr><tr><td><strong>RTY=F</strong></td><td>罗素 2000 期货</td><td class="num up">+0.11%</td><td class="num dn">-0.76%</td><td class="num dn"><strong>-1.74%</strong></td><td class="num dn">-1.00%</td></tr><tr><td><strong>YM=F</strong></td><td>道指期货</td><td class="num up">+0.06%</td><td class="num dn">-0.21%</td><td class="num dn"><strong>-2.19%</strong></td><td class="num dn">-1.10%</td></tr><tr><td><strong>DXY</strong></td><td>美元指数</td><td class="num dn">-0.13%</td><td class="num dn">-1.05%</td><td class="num dn"><strong>-2.47%</strong></td><td class="num up">+0.54%</td></tr><tr><td><strong>HYG</strong></td><td>高收益债（信用）</td><td class="num">0.00%</td><td class="num dn">-1.19%</td><td class="num dn"><strong>-2.92%</strong></td><td class="num dn">-1.48%</td></tr><tr><td><strong>ZN=F</strong></td><td>10 年美债期货（涨＝收益率跌）</td><td class="num">0.00%</td><td class="num dn">-1.37%</td><td class="num dn"><strong>-3.81%</strong></td><td class="num dn">-1.54%</td></tr><tr><td><strong>SI=F</strong></td><td>白银期货</td><td class="num dn">-0.23%</td><td class="num dn">-3.51%</td><td class="num dn"><strong>-5.20%</strong></td><td class="num dn">-5.23%</td></tr><tr><td><strong>BTC</strong></td><td>比特币（24/7）</td><td class="num dn">-0.15%</td><td class="num dn">-2.42%</td><td class="num dn"><strong>-5.21%</strong></td><td class="num dn">-27.89%</td></tr><tr><td><strong>GC=F</strong></td><td>黄金期货</td><td class="num dn">-0.14%</td><td class="num dn">-3.04%</td><td class="num dn"><strong>-5.37%</strong></td><td class="num dn">-2.60%</td></tr><tr><td><strong>VIX</strong></td><td>恐慌指数</td><td class="num up">+2.13%</td><td class="num dn">-15.91%</td><td class="num dn"><strong>-27.71%</strong></td><td class="num dn">-40.02%</td></tr></tbody></table><p class="source">口径 12/18 收盘（一律取美东 16:00 那一刻，期货不用结算价）· 期货同一张合约算到底、换月跳空不算涨跌（ZN/SI/YM/ES/RTY/NQ 3 月 · GC/CL 2 月）· <strong>RS＝跟 SPY 比</strong>（比值，正数＝跑赢美股）· SPY 同期 1 日 +1.48% · 5 日 +3.47% · 20 日 +1.94% · 夜盘/盘前＝收盘后到美东 12/21 03:50 的最后一笔，<strong>是它自己的涨跌</strong>、不跟 SPY 比 · 按 5 日 RS 排 · 数据 Yahoo</p><div style="background:var(--card,#fff);border:1px solid var(--line,#e3e8ef);border-radius:8px;padding:10px 12px;margin:8px 0"><div style="margin:0 0 6px">🇯🇵 <strong>日本长端</strong>（财务省，基准日 2026-12-18，滞后 1–2 个工作日）：<strong>30Y 4.004%</strong>（+2.6bp） · <strong>20Y 3.944%</strong>（+2.7bp） · <strong>10Y 2.733%</strong>（+3.2bp）</div><div style="margin:0 0 6px">🇺🇸 <strong>美国利率与波动</strong>（Vic 宏观表，口径 2026-12-18）：<strong>VIX 17.76</strong>（5 日 -5.49） · <strong>10Y 4.979%</strong>（5 日 +10bp） · <strong>美元 UUP 29.78</strong>（5 日 -1.29%）（宏观表暂无 2Y / DXY）</div><div style="margin:0 0 6px">💳 <strong>信用 HYG÷IEF</strong>（口径 2026-12-18 · 只读不判）：当天 +0.13%（标普 +1.47%）· 确认度 -0.5（信用比股票弱） · 距 50 日线 -0.6%</div><div style="margin:0 0 6px">🌡 <strong>波动压力</strong>（口径 2026-12-18 · 只读不判，量颠簸不量方向）：综合 <strong>32.9 平稳</strong>（前日 55.3） · 风险升级 2/8（跨资产传染、趋势破位） · 修复确认 6/7（还差 情绪出清） · 急性踩踏未成立</div></div><div class="callout"><div class="co-list"><div class="co-item">🧮 <strong>离散度仍是「指数主导」</strong>：个股标准差 1.35 → 0.77（35 百分位）、比值 0.41 → 0.52（5 百分位）、指数动 1.48%；脚本的话是「闸门/FTD 权重高，可按市场级信号行动」。</div><div class="co-item">🔀 <strong>周五 11 个板块全涨</strong>：领头的是 XLC +2.58%、XLE +2.32%、XLY +2.00%；最弱的是 XLV +0.13%、XLRE +0.20%、XLU +0.59%。</div><div class="co-item">🧩 <strong>第三天，领头的从芯片换成了软件网安</strong>：SMH +0.50%（七只里最弱），软件 IGV +3.19%、网安 CIBR +4.27%；等权 RSP +1.16%、小盘 IWM +0.71%；涨 4%+ 516 对跌 4%+ 228，比前一天（752 / 85）窄 —— 只是并排的读数。</div><div class="co-item">🌙 <strong>周日夜盘小幅走高</strong> —— QQQ +0.55%、VOO +0.34%、IWM +0.15%、RSP +0.36%、SMH +0.16%；NVDA +1.86%（芯片出口管制一揽子今天众议院表决，见 01）；档位只认收盘。</div></div></div><h3>C · 板块</h3><h4>标准板块</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>XLC</td><td class="num up">+2.58%</td><td class="num up">+2.71%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-3.1</td><td class="ctr">63</td><td class="ctr">98%</td></tr><tr><td>IYZ<br>通讯设备</td><td class="num up">+2.37%</td><td class="num up">+8.94%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+3.1</td><td class="ctr">72 超买</td><td class="ctr">98%</td></tr><tr><td>XLE</td><td class="num up">+2.32%</td><td class="num up">+2.09%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-3.7</td><td class="ctr">44</td><td class="ctr">89%</td></tr><tr><td>XLY</td><td class="num up">+2.00%</td><td class="num up">+2.08%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-3.8</td><td class="ctr">52</td><td class="ctr">78%</td></tr><tr><td>XLK</td><td class="num up">+1.69%</td><td class="num up">+7.82%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>+2.0</td><td class="ctr">55</td><td class="ctr">97%</td></tr><tr><td>XLI</td><td class="num up">+1.43%</td><td class="num up">+1.50%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-4.3</td><td class="ctr">51</td><td class="ctr">69%</td></tr><tr><td>XLP</td><td class="num up">+1.27%</td><td class="num dn">-0.16%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-6.0</td><td class="ctr">46</td><td class="ctr">57%</td></tr><tr><td>XLF</td><td class="num up">+1.22%</td><td class="num up">+1.10%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-4.7</td><td class="ctr">46</td><td class="ctr">60%</td></tr><tr><td>XLB</td><td class="num up">+1.01%</td><td class="num dn">-1.81%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-7.6</td><td class="ctr">41</td><td class="ctr">65%</td></tr><tr><td>XLU</td><td class="num up">+0.59%</td><td class="num up">+2.77%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-3.1</td><td class="ctr">49</td><td class="ctr">67%</td></tr><tr><td>XLRE</td><td class="num up">+0.20%</td><td class="num up">+1.68%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-4.2</td><td class="ctr">58</td><td class="ctr">19%</td></tr><tr><td>XLV</td><td class="num up">+0.13%</td><td class="num dn">-0.79%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-6.6</td><td class="ctr">43</td><td class="ctr">62%</td></tr></tbody></table><h4>半导体细分</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>MAGS</td><td class="num up">+2.52%</td><td class="num up">+5.55%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-0.3</td><td class="ctr">53</td><td class="ctr">100%</td></tr><tr><td>QTUM</td><td class="num up">+1.95%</td><td class="num up">+9.10%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b></span></td><td>+3.3</td><td class="ctr">58</td><td class="ctr">95%</td></tr><tr><td>AIQ</td><td class="num up">+1.77%</td><td class="num up">+6.77%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b></span></td><td>+0.9</td><td class="ctr">58</td><td class="ctr">98%</td></tr><tr><td>SMH</td><td class="num up">+0.50%</td><td class="num up">+10.21%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>+4.4</td><td class="ctr">54</td><td class="ctr">97%</td></tr><tr><td>EUV</td><td class="num up">+0.05%</td><td class="num up">+10.99%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b><i>-</i></b></span></td><td>+5.2</td><td class="ctr">54</td><td class="ctr">91%</td></tr><tr><td>SOXX</td><td class="num dn">-0.03%</td><td class="num up">+11.37%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>+5.5</td><td class="ctr">56</td><td class="ctr">99%</td></tr><tr><td>DRAM</td><td class="num dn">-5.50%</td><td class="num up">+3.99%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b><i>-</i></b></span></td><td>-1.8</td><td class="ctr">50</td><td class="ctr">89%</td></tr></tbody></table><p class="source">SMH / SOXX 重合 20 只（重叠 65%），60 日相关 <strong>0.99</strong>（已进 family 去重）。SMH 独有 EDA / IP 那层（ARM · CDNS · SNPS），SOXX 独有连接 / 材料二线（CRDO · ENTG · MTSI）。<strong>日内是同一只票，按月 SOXX 弹性更大</strong>（一年 +81.16% 对 +65.75%）。</p><h4>软件细分</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>CIBR</td><td class="num up">+4.27%</td><td class="num up">+9.69%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+3.9</td><td class="ctr">68</td><td class="ctr">70%</td></tr><tr><td>IGV</td><td class="num up">+3.19%</td><td class="num up">+7.56%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+1.7</td><td class="ctr">59</td><td class="ctr">81%</td></tr><tr><td>XSW</td><td class="num up">+2.87%</td><td class="num up">+3.63%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-2.2</td><td class="ctr">54</td><td class="ctr">97%</td></tr><tr><td>WCLD</td><td class="num up">+2.78%</td><td class="num up">+5.35%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-0.5</td><td class="ctr">55</td><td class="ctr">74%</td></tr><tr><td>ARKK</td><td class="num up">+2.31%</td><td class="num up">+10.69%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b></span></td><td>+4.9</td><td class="ctr">58</td><td class="ctr">95%</td></tr></tbody></table><h4>医疗细分</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>IHI</td><td class="num up">+0.65%</td><td class="num up">+1.13%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-4.7</td><td class="ctr">50</td><td class="ctr">44%</td></tr><tr><td>ARKG</td><td class="num up">+0.36%</td><td class="num up">+11.45%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+5.6</td><td class="ctr">58</td><td class="ctr">64%</td></tr><tr><td>XLV</td><td class="num up">+0.13%</td><td class="num dn">-0.79%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-6.6</td><td class="ctr">43</td><td class="ctr">62%</td></tr><tr><td>PPH</td><td class="num dn">-0.29%</td><td class="num dn">-2.99%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-8.8</td><td class="ctr">39</td><td class="ctr">63%</td></tr><tr><td>IBB</td><td class="num dn">-0.47%</td><td class="num up">+1.10%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-4.7</td><td class="ctr">54</td><td class="ctr">46%</td></tr><tr><td>XBI</td><td class="num dn">-1.30%</td><td class="num up">+1.34%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-4.5</td><td class="ctr">53</td><td class="ctr">16%</td></tr></tbody></table><h4>消费细分</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>COCO</td><td class="num up">+5.97%</td><td class="num up">+13.01%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+7.2</td><td class="ctr">57</td><td class="ctr">58%</td></tr><tr><td>COKE</td><td class="num up">+4.93%</td><td class="num up">+7.56%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+1.7</td><td class="ctr">61</td><td class="ctr">89%</td></tr><tr><td>CELH</td><td class="num up">+3.53%</td><td class="num up">+1.12%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-4.7</td><td class="ctr">62</td><td class="ctr">69%</td></tr><tr><td>PEP</td><td class="num up">+2.13%</td><td class="num up">+4.03%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b></span></td><td>-1.8</td><td class="ctr">54</td><td class="ctr">49%</td></tr><tr><td>XLY</td><td class="num up">+2.00%</td><td class="num up">+2.08%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-3.8</td><td class="ctr">52</td><td class="ctr">78%</td></tr><tr><td>KDP</td><td class="num up">+1.65%</td><td class="num up">+1.15%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-4.7</td><td class="ctr">44</td><td class="ctr">63%</td></tr><tr><td>XRT</td><td class="num up">+1.34%</td><td class="num dn">-0.20%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-6.0</td><td class="ctr">47</td><td class="ctr">62%</td></tr><tr><td>PEJ</td><td class="num up">+1.28%</td><td class="num dn">-2.66%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-8.5</td><td class="ctr">51</td><td class="ctr">64%</td></tr><tr><td>PRMB</td><td class="num up">+1.28%</td><td class="num dn">-4.73%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-10.6</td><td class="ctr">46</td><td class="ctr">48%</td></tr><tr><td>IYK<br>日用食饮</td><td class="num up">+1.16%</td><td class="num up">+0.00%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-5.8</td><td class="ctr">46</td><td class="ctr">50%</td></tr><tr><td>MNST</td><td class="num up">+1.12%</td><td class="num up">+3.65%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-2.2</td><td class="ctr">52</td><td class="ctr">34%</td></tr><tr><td>KOF</td><td class="num up">+0.65%</td><td class="num up">+0.91%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-4.9</td><td class="ctr">45</td><td class="ctr">38%</td></tr><tr><td>KO</td><td class="num up">+0.64%</td><td class="num dn">-0.85%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-6.7</td><td class="ctr">43</td><td class="ctr">49%</td></tr><tr><td>CCEP</td><td class="num dn">-0.67%</td><td class="num dn">-1.04%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-6.9</td><td class="ctr">47</td><td class="ctr">26%</td></tr></tbody></table><p class="source">XRT ＝ SPDR 零售（<strong>等权</strong>）· XLY ＝ 可选消费（市值权重）· PEJ ＝ 休闲娱乐 —— 大头是酒店与出行（MAR/DAL/VIK/ABNB/EXPE），餐饮只占约 22%，<strong>别拿 PEJ 的 RS 当餐饮读数</strong>。XRT↔XLY 相关 0.626，不是同一个赌注。餐饮没有能用的 ETF，那一片只看 moomoo「外卖餐饮」组。<strong>饮料也没有</strong>（PBJ / FTXG 一天不到 $2M）：KO / PEP / KDP / MNST / CELH / CCEP / PRMB / COKE / COCO / KOF 是 moomoo「非酒精饮料」里有量的个股行（2026-12-05 加）。</p><h4>传统行业细分</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>IYZ<br>通讯设备</td><td class="num up">+2.37%</td><td class="num up">+8.94%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+3.1</td><td class="ctr">72 超买</td><td class="ctr">98%</td></tr><tr><td>IYK<br>日用食饮</td><td class="num up">+1.16%</td><td class="num up">+0.00%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-5.8</td><td class="ctr">46</td><td class="ctr">50%</td></tr><tr><td>IYT<br>铁路货运</td><td class="num up">+1.06%</td><td class="num dn">-1.58%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-7.4</td><td class="ctr">43</td><td class="ctr">57%</td></tr><tr><td>REM</td><td class="num up">+0.59%</td><td class="num dn">-0.29%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-6.1</td><td class="ctr">48</td><td class="ctr">53%</td></tr></tbody></table><h4>金融细分</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>XLF</td><td class="num up">+1.22%</td><td class="num up">+1.10%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-4.7</td><td class="ctr">46</td><td class="ctr">60%</td></tr><tr><td>IAI</td><td class="num up">+1.05%</td><td class="num up">+1.54%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-4.3</td><td class="ctr">48</td><td class="ctr">51%</td></tr><tr><td>KIE</td><td class="num up">+0.71%</td><td class="num up">+0.38%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-5.5</td><td class="ctr">37</td><td class="ctr">30%</td></tr><tr><td>IAK</td><td class="num up">+0.61%</td><td class="num up">+0.48%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-5.3</td><td class="ctr">38</td><td class="ctr">29%</td></tr><tr><td>KRE</td><td class="num dn">-0.23%</td><td class="num dn">-2.16%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-8.0</td><td class="ctr">24 超卖</td><td class="ctr">4%</td></tr></tbody></table><p class="source">XLF ＝ 大金融 · KRE ＝ 地区银行 · KIE / IAK ＝ 保险 · <strong>IAI ＝ 券商</strong>（SCHW / GS / MS / IBKR / HOOD）—— 2026-11-03 实测：IAI 对券商篮子 <strong>0.906 / 0.915</strong>、对交易所＋数据篮子只有 <strong>0.499 / 0.348</strong>，<strong>它代表不了交易所</strong>（那一片看下面「金融数据与证券交易所」那组）。<strong>fintech 没有能用的 ETF</strong>（ARKF / IPAY / FINX / TPAY 全不到 $20M，IAI 不是 fintech）—— 纯 fintech 看「商品与加密」里的 HOOD / COIN / CRCL。</p><h4>保险细分</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>ALL</td><td class="num up">+1.69%</td><td class="num up">+2.07%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-3.8</td><td class="ctr">48</td><td class="ctr">44%</td></tr><tr><td>TRV</td><td class="num up">+0.73%</td><td class="num up">+0.16%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-5.7</td><td class="ctr">41</td><td class="ctr">46%</td></tr><tr><td>KIE</td><td class="num up">+0.71%</td><td class="num up">+0.38%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-5.5</td><td class="ctr">37</td><td class="ctr">30%</td></tr><tr><td>IAK</td><td class="num up">+0.61%</td><td class="num up">+0.48%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-5.3</td><td class="ctr">38</td><td class="ctr">29%</td></tr><tr><td>CB</td><td class="num up">+0.49%</td><td class="num dn">-0.47%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-6.3</td><td class="ctr">40</td><td class="ctr">28%</td></tr><tr><td>AFL</td><td class="num up">+0.28%</td><td class="num dn">-2.91%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-8.7</td><td class="ctr">31 超卖</td><td class="ctr">11%</td></tr><tr><td>PGR</td><td class="num up">+0.12%</td><td class="num up">+1.28%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-4.5</td><td class="ctr">48</td><td class="ctr">25%</td></tr></tbody></table><p class="source">KIE / IAK ＝ 保险，<strong>两只都放是因为一样好而 KIE 能成交</strong>：对财险 18 只篮子 KIE <strong>0.939 / 0.932</strong> · IAK 0.946 / 0.943，而 20 日额 KIE <strong>$72.4M</strong> 对 IAK $13.9M。<strong>财险和寿险不用拆</strong>（财险 18 只 vs 寿险 6 只 0.876 / 0.836，同向）—— 财险那 18 只本来就是 IAK 24 只的真子集。PGR / ALL / TRV / CB / AFL 是个股行，不进 RS 最强 N / 离散度 / 下钻。</p><h4>金融数据与证券交易所</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>CME</td><td class="num up">+1.83%</td><td class="num dn">-0.75%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-6.6</td><td class="ctr">51</td><td class="ctr">77%</td></tr><tr><td>CBOE</td><td class="num up">+1.78%</td><td class="num dn">-1.01%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-6.8</td><td class="ctr">55</td><td class="ctr">42%</td></tr><tr><td>NDAQ</td><td class="num up">+1.64%</td><td class="num up">+0.84%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-5.0</td><td class="ctr">59</td><td class="ctr">55%</td></tr><tr><td>SPGI</td><td class="num up">+1.62%</td><td class="num up">+0.31%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-5.5</td><td class="ctr">52</td><td class="ctr">81%</td></tr><tr><td>ICE</td><td class="num up">+1.35%</td><td class="num dn">-1.78%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-7.6</td><td class="ctr">53</td><td class="ctr">58%</td></tr><tr><td>MCO</td><td class="num up">+1.17%</td><td class="num dn">-0.78%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-6.6</td><td class="ctr">45</td><td class="ctr">53%</td></tr><tr><td>MSCI</td><td class="num up">+0.84%</td><td class="num dn">-0.73%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-6.6</td><td class="ctr">49</td><td class="ctr">33%</td></tr></tbody></table><p class="source"><strong>这组没有 ETF，整组都是个股行</strong> —— IAI 看着像它、实测不是（对这组 0.499 / 0.348，对券商 0.906 / 0.915）。硬接一个代表不了的 ETF 会印出假 RS（EATZ 那个形状）。 <strong>名字里的两个行业实测也是两件事</strong>：交易所 4 只 vs 数据与评级 8 只只有 <strong>0.603 / 0.403</strong>；但拆开 n=4 / n=8 都到不了主题组的 8 只门槛、永远不可能亮，所以仍按一组看。波动率是这组的直接输入：交易所吃成交量，数据与评级（SPGI / MCO）吃发债量。</p><h4>油轮航运</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>DHT</td><td class="num up">+6.43%</td><td class="num up">+3.71%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-2.1</td><td class="ctr">56</td><td class="ctr">96%</td></tr><tr><td>NAT</td><td class="num up">+6.25%</td><td class="num up">+3.82%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-2.0</td><td class="ctr">55</td><td class="ctr">98%</td></tr><tr><td>FRO</td><td class="num up">+5.72%</td><td class="num up">+6.55%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+0.7</td><td class="ctr">56</td><td class="ctr">96%</td></tr><tr><td>INSW</td><td class="num up">+5.12%</td><td class="num up">+6.68%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>+0.8</td><td class="ctr">56</td><td class="ctr">90%</td></tr><tr><td>STNG</td><td class="num up">+4.22%</td><td class="num up">+2.78%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-3.0</td><td class="ctr">51</td><td class="ctr">99%</td></tr><tr><td>TNK</td><td class="num up">+3.74%</td><td class="num up">+1.80%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-4.0</td><td class="ctr">52</td><td class="ctr">88%</td></tr><tr><td>BWET</td><td class="num up">+3.21%</td><td class="num dn">-7.14%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>-13.0</td><td class="ctr">41</td><td class="ctr">22%</td></tr><tr><td>TRMD</td><td class="num up">+2.89%</td><td class="num up">+4.31%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b></span></td><td>-1.5</td><td class="ctr">57</td><td class="ctr">87%</td></tr></tbody></table><p class="source"><strong>BWET 是运费指标不是股票篮子</strong>（持的全是油轮运费期货，算不出离散度，RS 读的是运费）—— 看 BWET 定方向，在下面那批个股里挑。其余七只是个股行，不进 RS 最强 N / 离散度 / 下钻。<strong>干散货不在这组</strong>：不是一条曲线，且有量的只有 SBLK / GNK。</p><h4>美元贬值篮子 · 商品与加密（BTC/ETH 用 IBIT/ETHA 代理）</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>PURR</td><td class="num up">+1.75%</td><td class="num up">+16.57%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>+10.7</td><td class="ctr">51</td><td class="ctr">95%</td></tr><tr><td>CRCL</td><td class="num up">+1.60%</td><td class="num up">+3.40%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-2.4</td><td class="ctr">40</td><td class="ctr">89%</td></tr><tr><td>BMNR</td><td class="num up">+1.28%</td><td class="num up">+12.02%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>+6.2</td><td class="ctr">43</td><td class="ctr">87%</td></tr><tr><td>URA</td><td class="num up">+0.66%</td><td class="num up">+5.65%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-0.2</td><td class="ctr">50</td><td class="ctr">81%</td></tr><tr><td>MSTR</td><td class="num up">+0.60%</td><td class="num dn">-1.68%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-7.5</td><td class="ctr">31 超卖</td><td class="ctr">95%</td></tr><tr><td>ETHA</td><td class="num up">+0.45%</td><td class="num up">+4.28%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-1.6</td><td class="ctr">38</td><td class="ctr">81%</td></tr><tr><td>USO</td><td class="num up">+0.44%</td><td class="num up">+6.01%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b></span></td><td>+0.2</td><td class="ctr">48</td><td class="ctr">36%</td></tr><tr><td>GDX</td><td class="num dn">-0.25%</td><td class="num dn">-2.27%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-8.1</td><td class="ctr">46</td><td class="ctr">79%</td></tr><tr><td>COPX</td><td class="num dn">-0.65%</td><td class="num up">+0.00%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-5.8</td><td class="ctr">43</td><td class="ctr">70%</td></tr><tr><td>IBIT</td><td class="num dn">-0.88%</td><td class="num dn">-1.75%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-7.6</td><td class="ctr">28 超卖</td><td class="ctr">82%</td></tr><tr><td>GLD</td><td class="num dn">-1.53%</td><td class="num dn">-2.00%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-7.8</td><td class="ctr">42</td><td class="ctr">54%</td></tr><tr><td>SLV</td><td class="num dn">-1.99%</td><td class="num dn">-2.06%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-7.9</td><td class="ctr">41</td><td class="ctr">56%</td></tr></tbody></table><h4>主题与国家</h4><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:13%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th class="">Ticker</th><th class="num">T-1</th><th class="num">5日%</th><th class="">20/50/200MA</th><th class="">RS(1周)</th><th class="ctr">RSI</th><th class="ctr">收盘区间%</th></tr></thead><tbody><tr><td>WGMI</td><td class="num up">+5.70%</td><td class="num up">+17.10%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>+11.3</td><td class="ctr">51</td><td class="ctr">98%</td></tr><tr><td>NASA</td><td class="num up">+4.23%</td><td class="num up">+8.12%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b><i>-</i></b></span></td><td>+2.3</td><td class="ctr">58</td><td class="ctr">97%</td></tr><tr><td>OIH</td><td class="num up">+3.09%</td><td class="num up">+5.14%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-0.7</td><td class="ctr">49</td><td class="ctr">93%</td></tr><tr><td>ITA</td><td class="num up">+2.45%</td><td class="num up">+0.02%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b></span></td><td>-5.8</td><td class="ctr">56</td><td class="ctr">100%</td></tr><tr><td>XOP</td><td class="num up">+2.08%</td><td class="num up">+1.76%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-4.1</td><td class="ctr">38</td><td class="ctr">82%</td></tr><tr><td>JETS<br>航司</td><td class="num up">+1.64%</td><td class="num dn">-4.31%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b></span></td><td>-10.1</td><td class="ctr">49</td><td class="ctr">69%</td></tr><tr><td>AIRR</td><td class="num up">+1.43%</td><td class="num up">+3.59%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-2.2</td><td class="ctr">53</td><td class="ctr">88%</td></tr><tr><td>PAVE</td><td class="num up">+1.22%</td><td class="num up">+1.55%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-4.3</td><td class="ctr">51</td><td class="ctr">66%</td></tr><tr><td>DBA</td><td class="num up">+0.73%</td><td class="num up">+0.69%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-5.1</td><td class="ctr">46</td><td class="ctr">57%</td></tr><tr><td>MOO</td><td class="num up">+0.57%</td><td class="num dn">-0.29%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-6.1</td><td class="ctr">39</td><td class="ctr">46%</td></tr><tr><td>FXI</td><td class="num up">+0.56%</td><td class="num dn">-0.89%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-6.7</td><td class="ctr">42</td><td class="ctr">62%</td></tr><tr><td>TAN</td><td class="num up">+0.44%</td><td class="num up">+5.80%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-0.0</td><td class="ctr">52</td><td class="ctr">90%</td></tr><tr><td>KWEB</td><td class="num up">+0.14%</td><td class="num dn">-2.55%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-8.4</td><td class="ctr">46</td><td class="ctr">62%</td></tr><tr><td>XHB</td><td class="num dn">-0.09%</td><td class="num dn">-4.70%</td><td class="ma-cell"><span class="ma"><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-10.5</td><td class="ctr">40</td><td class="ctr">14%</td></tr><tr><td>LIT</td><td class="num dn">-0.57%</td><td class="num up">+2.41%</td><td class="ma-cell"><span class="ma"><b class="up"><i>▲</i></b><b class="dn"><i>▼</i></b><b class="dn"><i>▼</i></b></span></td><td>-3.4</td><td class="ctr">47</td><td class="ctr">77%</td></tr></tbody></table><div class="callout"><div class="co-list"><div class="co-item">📈 <strong>RS 最强 5：WGMI / ARKG / SOXX / ARKK / CIBR</strong> —— <strong>WGMI 升到第 1</strong>，<strong>WGMI / CIBR 新进</strong>、IYZ / TAN 掉出</div><div class="co-item">剔掉最强一根：WGMI 仍第 1、ARKG 第 4、SOXX 第 11、ARKK 第 3、CIBR 第 2</div><div class="co-item"><strong>在 50MA 上方的是 CIBR（+3.41 ATR，延伸档 HIGH）、ARKG（+0.46）、ARKK（+0.07）</strong>，SOXX −0.06、WGMI −1.18 ATR。</div></div></div></section><section id="signal"><h2>03 今日信号灯</h2><table class="sig-table fixed-cols"><colgroup><col style="width:10%"><col style="width:7%"><col style="width:83%"></colgroup><thead><tr><th>维度</th><th class="sig-lv-h">档位</th><th>读数</th></tr></thead><tbody><tr class="sig-row mid"><td class="sig-dim">BIAS</td><td class="sig-lv mid">中</td><td class="sig-txt"><strong>QQQ 还在进攻区</strong>（高出进攻线 1.74%），VOO 离进攻线只差 0.30%、IWM 差 2.02%，都在谨慎区（12/17 也是这个格局）；<strong>周五七只全涨</strong>：QQQ +1.57%、QQQE +1.51%、VOO +1.48%、DIA +1.28%、RSP +1.16%、IWM +0.71%、SMH +0.50%；收在区间 61%–99%；周五是四巫日 ＋ 标普季调，那天的量是机械成交、不当证据；50MA 上方只有 QQQE（周五站回的），200MA 上方是 RSP、QQQE；FTD 计数作废中，12/16 是候选 Day 1、周五算第 3 天，等你认；周日夜盘 QQQ +0.55%、SMH +0.16%（只是读数）</td></tr><tr class="sig-row mid"><td class="sig-dim">RATES</td><td class="sig-lv mid">中</td><td class="sig-txt"><strong>10 年期 4.98%（+1 个基点），离 5% 只差 2 个基点、连着八天收在下方；TLT +0.10%、收在区间 68%</strong>；周五密歇根消费者信心终值 56.4、高于初值，1 年通胀预期 3.5%（见 01）；<strong>这周的数据挤在周三</strong>：12-23 08:30 ET · 21:30 SGT 11 月 PCE ＋ 三季度 GDP 第三次估计 ＋ 耐用品订单</td></tr><tr class="sig-row mid"><td class="sig-dim">DXY</td><td class="sig-lv mid">中</td><td class="sig-txt">美元：UUP +0.49%（收在区间 100%）、RSI 70.6、离 50MA +6.83 ATR； 宏观那行的 UUP 29.78 是今天的盘前价、比周五收盘 30.49 低一截，看着是年度分红除息（去年也是这一周除，今年的公告没查到），不是美元跌了这么多 —— 美元指数夜盘几乎没动（见 B 表）</td></tr><tr class="sig-row mid"><td class="sig-dim">BREADTH</td><td class="sig-lv mid">中</td><td class="sig-txt"><strong>涨 4%+ 516、跌 4%+ 228（2.26:1）</strong>；10 日 ratio 0.93、5 日 1.69；T2108 26.52 → <strong>30.61</strong> → 半仓（跌 4%+ 那条过了，差 10 日 ratio）</td></tr></tbody></table><div class="action-directive"><span class="ad-label">核心纪律</span><ul class="disc-list"><li class="disc-item">🧭 <strong>广度档位：半仓</strong>（跌 4%+ 228  · 10 日 ratio 0.93  · T2108 30.61） —— <strong>A 级照做，仓位上限减半</strong>；闸门 9/18 起不再挡新多（回测里关着和开着没有差别）。</li><li class="disc-item">▶️ <strong>突破恢复</strong>（12/18 你定的「明天突破继续」）：A 级「允许执行」，触发价＝昨高上方一档；回踩限价 / spring 照旧可用，「回踩限价」「止损 · 股数」两列照留。突破照 7/27 的定案：收盘站上 ＋ 量 ≥1.5× 才算，不提前把单挂在突破点。档位照市宽；<strong>FTD 计数还是作废的</strong>（11/25 那根 Day 1 的低点 12/14–12/15 破了四只），12/16 是候选 Day 1、今天是第 4 天，等你认。</li><li class="disc-item">📏 <strong>A / B 不收离 9EMA 太远的</strong>（12/02 你说的「不要离开 9ema 太远，我还是想均线买」，12/03 起）：收盘高出 9EMA 超过 1.00 ATR 的票不进 A / B、不进台账，后面的顺位补上。</li><li class="disc-item">🧹 <strong>开盘前看单型</strong>：十五张止损都在 —— BUG 51.00、KYMR 149.00、ELVN 47.00 是 STOP_LIMIT（限价等于触发价，含盘前盘后）；NTSK 32.10、PANW 420.49 是触价限价单；PRCH 21.40、ZS 246.00、OKTA 201.70、ARGX 1115.20 是 STOP 市价（只在正盘），APG 43.07、GTLB 45.40、IBM 270.00、SMMT 22.60、ARKG 46.08、SHOP 155.90 是触价市价单。<strong>跳空低开穿过触发价时，前五张可能不成交</strong>：触发价不动，换成触发后走市价的单型就行。 <strong>INFQ 100 股没有止损单</strong>。VOO 16 是篮子仓、GLD 8 是 DCA，有意不挂。实盘和台账逐只一致，没有残单要撤。</li><li class="disc-item">⛔ <strong>停建线</strong>（ETF 收回 50MA 才解除）：AI 硬件 SMH -3.5% · 软件网安 CIBR +14.3% / IGV +2.1%（已收回） · 生科 ARKG +2.1%（已收回）<br><strong>豁免</strong>（个股收盘站上自己 21EMA）：AMD · AVGO · MU · INTC · ARM · MRVL · LITE · STX · WDC · COHR · ALAB · NXPI · MPWR · ANET · LSCC · TSM<br><strong>点名豁免</strong>（你点的权重股，收盘跌破你给的支撑就失效；财报窗口照旧不建）：NVDA（支撑待给）</li></ul></div></section><section id="gate"><h2>04 指数闸门</h2><h3>Gamma 翻转点</h3><p class="source">口径日  收盘 · 持仓量用 moomoo</p><table class="fixed-cols"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:38%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th class="">标的</th><th class="">收盘</th><th class="">翻转点</th><th class="">现价位置</th><th class="">Call 墙 / Put 墙</th><th class="">现价处 gamma</th></tr></thead><tbody><tr><td>SPY</td><td>727.39</td><td><strong>722.6</strong></td><td><strong>高于翻转点 0.66%</strong>，<strong>正 Gamma</strong>（交易商压波动）</td><td>750 / 700</td><td><strong>+19 亿</strong></td></tr><tr><td>QQQ</td><td>677.90</td><td><strong>664.8</strong></td><td><strong>高于翻转点 1.97%</strong>，<strong>正 Gamma</strong>（交易商压波动）</td><td>680 / 670</td><td><strong>+20 亿</strong></td></tr></tbody></table><h3>CTA</h3><table class="fixed-cols"><colgroup><col style="width:8%"><col style="width:20%"><col style="width:10%"><col style="width:28%"><col style="width:14%"><col style="width:20%"></colgroup><thead><tr><th class="">标的</th><th class="">三个信号 (21/63/252)</th><th class="">敞口</th><th class="">下一个收盘要守住的价（前瞻一格）</th><th class="">翻过去之后敞口</th><th class="">20 日波动</th></tr></thead><tbody><tr><td>SPY</td><td><strong>空/空/多</strong></td><td>-0.11</td><td><strong>713.58</strong>（-1.90%·21日·要守住）</td><td>-0.12</td><td>30.0%</td></tr><tr><td>QQQ</td><td><strong>多/空/多</strong></td><td>+0.08</td><td><strong>645.04</strong>（-4.85%·21日·要守住）</td><td>-0.08</td><td>44.1%</td></tr><tr><td>IWM</td><td><strong>空/空/多</strong></td><td>-0.13</td><td><strong>263.16</strong>（-1.37%·21日·要守住）</td><td>-0.14</td><td>25.2%</td></tr></tbody></table><p class="source">20 日已实现波动 SPY 30.0% · QQQ 44.1% · IWM 25.2%；SPY Call 墙 750 / Put 墙 700，现价处 +19.2 亿美元 / 每 1%；翻转点盘中跌破就生效；CTA 触发位只认收盘；口径 moomoo 2026-12-18 收盘持仓（≤180 天到期）＋长桥前复权日线。</p><div class="callout"><div class="co-list"><div class="co-item">周五七只全涨（涨得最多 QQQ +1.57%、最少 SMH +0.50%）。<strong>标普期权也翻到翻转点上方，两只都在正 gamma 区</strong>：标普期权收 727.39、在翻转点 722.6 上方 0.66%（上一份在下方 0.37%）</div><div class="co-item">QQQ 收 677.90、在翻转点 664.8 上方 1.97%（上一份上方 1.35%）</div><div class="co-item">标普期权的 Call 墙 720 → 750，QQQ 的 Put 墙 650 → 670。<strong>周五四巫日到期之后这些位重排过了，只是读数。</strong></div></div></div></section><section id="risk"><h2>05 今日动能打分</h2><div class="risk-rows"><div class="risk-row"><span class="risk-label">S&amp;P 500 overextension</span><span class="severity low"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">🧱 <strong>没有伸出去的</strong>：50MA 上方只有 QQQE（+0.43 ATR），其余六只还在线下 —— DIA −1.70、IWM −1.04、VOO −0.91、SMH −0.71、RSP −0.36、QQQ −0.01 ATR。</span></div><div class="risk-row"><span class="risk-label">Increasing downward momentum</span><span class="severity mid"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">📈 <strong>周五七只全涨、连涨第三天</strong>：QQQ +1.57%、QQQE +1.51%、VOO +1.48%、DIA +1.28%、RSP +1.16%、IWM +0.71%、SMH +0.50%；五日 QQQ +5.83%、VOO +3.43%、SMH +10.21%，21 日 QQQ +2.79%、VOO −0.09%；七只收在区间 61%–99%。</span></div><div class="risk-row"><span class="risk-label">Top range breakdown</span><span class="severity mid"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">🧭 <strong>三只都在防守线上方，QQQ 在进攻区、VOO 离进攻线只差 0.30%</strong>（离防守线 VOO +3.55% / QQQ +7.51% / IWM +1.80%）；11/25 那根 Day 1 的低点六只都在上方，最近的 DIA 高 1.38%；12/14–12/15 破过四只，计数不恢复。</span></div><div class="risk-row"><span class="risk-label">Technical deterioration</span><span class="severity high"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">🪜 <strong>六只还在 50MA 下方，周五 QQQE 站回；200MA 上方是 RSP、QQQE</strong>（上方 2.63% / 1.16%）：其余离 200MA SMH −10.89%、IWM −4.12%、DIA −1.85%、QQQ −1.23%、VOO −0.57%；七只 RSI 47–57。</span></div><div class="risk-row"><span class="risk-label">Market breadth worsening</span><span class="severity mid"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">📊 <strong>T2108 26.52 → 30.61</strong>；5 日 ratio 1.23 → 1.69、10 日 0.80 → 0.93；涨 4%+ 516 / 跌 4%+ 228（前一天 752 / 85）；10 日还在 1.0 下方 → 差一条，档位还是半仓。</span></div><div class="risk-row"><span class="risk-label">VIX &gt;20 spike</span><span class="severity low"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">😟 <strong>VIX 20.38 → 17.76</strong>、VIX1D 23.12 → 14.87；隐含相关 COR1M 16.81 → 12.70 —— 回落了，VIX 回到 20 下方。</span></div><div class="risk-row"><span class="risk-label">利率外生冲击</span><span class="severity mid"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">🏦 <strong>10 年期 4.97% → 4.98%，离 5% 只差 2 个基点</strong>、TLT +0.10%（收在区间 68%）；周五密歇根信心终值高于初值、1 年通胀预期 3.5%；周三 PCE ＋ 三季度 GDP ＋ 耐用品订单（见 01）。</span></div><div class="risk-row"><span class="risk-label">地缘外生冲击</span><span class="severity mid"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">🛢️ <strong>霍尔木兹又有散货船、油轮各一艘被击中起火；芯片出口管制一揽子参议院周日凌晨已过、众议院今天表决</strong>（见 01）；USO 周五 +0.44%（区间 36%）、五日 +6.01%、周日夜盘 −0.71%。</span></div><div class="risk-row"><span class="risk-label">Theme momentum weakening</span><span class="severity mid"><i></i><i></i><i></i><i></i><i></i></span><span class="risk-detail">🔄 <strong>网安周五重新过双闸</strong>：RS 77.3% → 86.4%、新高 22.7% → 54.5%（门槛 45%），12/11 那份掉出后第一次回来；别的组没有过的 —— 避风港新高 55.6%、RS 11.1%，Quantum / Power Grid 的 RS 在 90% 以上、新高 0%；软件网安停建线解除，只剩 SMH 在 50MA 下方 3.5%。</span></div></div></section><section id="breadthscore"><h2>06 市宽打分</h2><div class="callout"><div class="co-list"><div class="co-item">涨 4%+ 516 / 跌 4%+ 228（2.26:1，12/17 是 8.85:1）</div><div class="co-item">T2108 26.52 → <strong>30.61</strong></div><div class="co-item">10 日 ratio 0.80 → <strong>0.93</strong>、5 日 1.23 → <strong>1.69</strong></div><div class="co-item">跌 4%+ 这条过了，<strong>10 日 ratio 还差 0.07，档位还是半仓</strong>：回踩和突破的股数都按每笔 $200 算（表里已经减半）。Stockbee 把 12/17 那行从 739 / 83 改成了 752 / 85，T2108 25.86 → 26.52。</div></div></div><div class="cc-box cc-split"><div class="cc-head">三个角度分歧：闸门位置=中性、市宽打分=偏空、动能打分=偏多</div><div class="cc-chips"><span class="cc-chip cc-neutral">闸门位置：中性</span><span class="cc-chip cc-bear">市宽打分：偏空</span><span class="cc-chip cc-bull">动能打分：偏多</span></div><div class="cc-detail"><strong>价格位置好于内部结构</strong>（指数还没破位但广度已经在恶化）——这是典型的派发/顶部型分歧，价格是滞后项，2026-07-21/22那次就是这个形态：大盘当天还在涨、SPX&gt;20MA却单日掉3.18pt，两天后QQQ才正式跌破690。<strong>这种分歧下，以广度为准、不要用&#x27;指数还没破&#x27;安慰自己。</strong>；动能打分（偏多，high档1项）与另两张表不一致——动能打分是定性观感，另两个是定量门槛；<strong>定性与定量打架时以定量为准，并回头检查是不是某一项的档位打得太重或太轻。</strong></div></div><p class="source">🧭 <strong>你的 traction</strong>：最近 10 笔 <strong>胜率 50%</strong> · 均值 +2.93% · 当前连亏 <strong>2 笔</strong> —— 手感变差往往早于图上看得出来。</p></section><section id="ftd"><h2>07 反弹确认 · Follow-Through Day</h2><table class="fixed-cols"><colgroup><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col style="width:14%"><col style="width:28%"></colgroup><thead><tr><th class="">指数</th><th class="ctr">计数</th><th class="num">当日涨幅</th><th class="">量/前日</th><th class="">Day1低点</th><th class="ctr">重置线</th><th class="">判定</th></tr></thead><tbody><tr><td>QQQ</td><td class="ctr">Day 17</td><td class="num up">+1.57%</td><td>1.07x · 量能中性</td><td>607.74</td><td class="ctr">未破</td><td>已过窗口</td></tr><tr><td>VOO</td><td class="ctr">Day 17</td><td class="num up">+1.48%</td><td>1.07x · 量能中性</td><td>639.26</td><td class="ctr"><strong>已跌破</strong></td><td>已过窗口</td></tr><tr><td>IWM</td><td class="ctr">Day 17</td><td class="num up">+0.71%</td><td>1.24x ＋ 放量=需求进场</td><td>260.84</td><td class="ctr"><strong>已跌破</strong></td><td>已过窗口</td></tr><tr><td>DIA</td><td class="ctr">Day 17</td><td class="num up">+1.28%</td><td>1.34x ＋ 放量=需求进场</td><td>488.62</td><td class="ctr"><strong>已跌破</strong></td><td>已过窗口</td></tr><tr><td>RSP</td><td class="ctr">Day 17</td><td class="num up">+1.16%</td><td>0.97x · 量能中性</td><td>210.54</td><td class="ctr"><strong>已跌破</strong></td><td>已过窗口</td></tr><tr><td>QQQE</td><td class="ctr">Day 17</td><td class="num up">+1.51%</td><td>0.66x － 缩量=无需求</td><td>105.89</td><td class="ctr">未破</td><td>已过窗口</td></tr></tbody></table><h3>底部四步清单</h3><p class="source">冲洗 → 收复 → 右侧 → 更高低点（@ohiain 2026-10-15；Day 1 锚点与 FTD 共用）。提出这张清单的人同日 00:16 自己拒绝宣布底部 —— 这是「我凭什么认」的清单，不是看多信号。</p><table class="fixed-cols"><colgroup><col style="width:8%"><col style="width:15%"><col style="width:14%"><col style="width:51%"><col style="width:12%"></colgroup><thead><tr><th class="">指数</th><th class="">冲洗收复的线</th><th class="">走到第几步</th><th class="">下一步 / 读数</th><th class="">Day1 低点</th></tr></thead><tbody><tr><td>QQQ</td><td>—</td><td><strong>第 0 步</strong></td><td>Day1 没有穿过再收回 20/50/200 任何一条 —— <strong>收得好不等于冲洗收复</strong></td><td>607.74</td></tr><tr><td>VOO</td><td>—</td><td><strong>第 0 步</strong></td><td>Day1 没有穿过再收回 20/50/200 任何一条 —— <strong>收得好不等于冲洗收复</strong></td><td>639.26</td></tr><tr><td>IWM</td><td>—</td><td><strong>第 0 步</strong></td><td>Day1 没有穿过再收回 20/50/200 任何一条 —— <strong>收得好不等于冲洗收复</strong></td><td>259.80</td></tr><tr><td>DIA</td><td>—</td><td><strong>第 0 步</strong></td><td>Day1 没有穿过再收回 20/50/200 任何一条 —— <strong>收得好不等于冲洗收复</strong></td><td>487.50</td></tr><tr><td>RSP</td><td><strong>50MA 214.79</strong></td><td><strong>重置</strong></td><td><strong>2026-12-14 日内跌破 Day1 低点，计数作废</strong>（看日内最低，不看收盘）</td><td>210.54</td></tr><tr><td>QQQE</td><td>—</td><td><strong>第 0 步</strong></td><td>Day1 没有穿过再收回 20/50/200 任何一条 —— <strong>收得好不等于冲洗收复</strong></td><td>105.89</td></tr></tbody></table><div class="callout"><strong>六只没有一条阶梯在走</strong>：RSP 那条 12/14 重置（日内跌破 Day 1 低点 210.54，12/18 收 215.04、在上方）；其余五只本来就在第 0 步 —— Day 1（11/25）那根没有穿过再收回 20 / 50 / 200MA 里任何一条。<strong>下一步等你认 12/16 算不算新的 Day 1</strong>，认了之后这张表才从头数。</div><div class="callout"><strong>12/16 是候选 Day 1，等你认；周五是第 3 天，今天第 4 天、进 Day 4–7 窗口（到 12/24）</strong>。周五六只全收涨、QQQ +1.57%、量是前一天的 1.07 倍（四巫日），第 3 天不算。认的话守 12/16 最低：QQQ 627.83 · VOO 632.14 · IWM 255.45 · DIA 475.61 · RSP 206.51 · QQQE 108.90，周四、周五都没碰（QQQ / VOO / RSP 今天除息，这是除息前的价）。<strong>旧的计数还是作废的</strong>；档位仍按市宽。</div></section><section id="positions"><h2>08 持仓提醒（明细见盘后）</h2><h3>止损贴线读数（距止损 &lt;1.0 ATR，次日被碰概率，不是撤单指令）</h3><table class="fixed-cols"><colgroup><col style="width:10%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:13%"><col style="width:31%"></colgroup><thead><tr><th class="">TICKER</th><th class="ctr">账户</th><th class="">现价</th><th class="">止损</th><th class="num">距止损%</th><th class="num">距止损/ATR</th><th class="">次日被碰（实测）</th></tr></thead><tbody><tr><td>ARGX</td><td class="ctr">moomoo</td><td>1124.52</td><td>1115.20</td><td class="num up">+0.83%</td><td class="num">0.28</td><td>次日被碰 61%（42/69）</td></tr><tr><td>ARKG</td><td class="ctr">longbridge</td><td>46.83</td><td>46.08</td><td class="num up">+1.60%</td><td class="num">0.36</td><td>次日被碰 37%（48/129）</td></tr><tr><td>IBM</td><td class="ctr">longbridge</td><td>276.58</td><td>270.00</td><td class="num up">+2.38%</td><td class="num">0.68</td><td>次日被碰 37%（48/129）</td></tr><tr><td>SMMT</td><td class="ctr">longbridge</td><td>23.44</td><td>22.60</td><td class="num up">+3.58%</td><td class="num">0.46</td><td>次日被碰 37%（48/129）</td></tr></tbody></table><div class="callout">只报读数、不是撤单指令：<strong>贴在 0.7 ATR 以内的有 4 张</strong> —— ARGX 0.28 ATR（次日被碰 61%）、ARKG 0.36 ATR（次日被碰 37%）、SMMT 0.46 ATR（次日被碰 37%）、IBM 0.68 ATR（次日被碰 37%）；其余十一张在 1.10–3.40 ATR 之间，最远 BUG。周五台账里<strong>往下改了 2 次</strong>：ARGX 1115.30 → 1115.20，MRNA 那笔撤了 231.00（当天已经平掉）。</div></section><section id="wrapup"><h2>09 今日定位</h2><table class="fixed-cols"><colgroup><col style="width:22%"><col style="width:8%"><col style="width:70%"></colgroup><thead><tr><th class="">问题</th><th class="ctr">答</th><th class="">凭什么（名字都在这里，自己去看图）</th></tr></thead><tbody><tr><td>① 有没有 setup？</td><td class="ctr"><strong>有</strong></td><td><strong>回踩已收回 13</strong>：AMPL ATEX ATRC ESTC GTLB HRI KYMR LFST PTRN QLYS　等 13 只</td></tr><tr><td>② 有没有愿意回踩买的票？</td><td class="ctr"><strong>有</strong></td><td><strong>主线组里正在回踩 / 刚收回 2</strong>：ESTC QLYS；<strong>主线组在跑 15</strong>（回踩＝加仓位置）：AVPT BB FFIV FROG FTNT LSCC NET NTSK OKTA PANW　等 15 只</td></tr></tbody></table><div class="action-directive"><span class="ad-label">两问的结论</span><ul class="ad-list"><li class="ad-primary"><strong>两问至少一个是「有」→ 今天要做的是从上面这些名字里挑，不是解释市场为什么不行。</strong>下面的定位必须点名其中的票；如果判「不能碰」，必须写清这些票<strong>各自</strong>被哪道闸门挡的。</li></ul></div><div class="action-directive"><ol class="kt-list"><li class="kt-item"><span class="kt-head"><strong>周五连涨第三天，领头的从芯片换成软件网安：IGV +3.19%、CIBR +4.27%，SMH 只有 +0.50%</strong></span><div class="kt-body">七只全涨、11 个板块全涨；VIX 20.38 → 17.76，回到 20 下方；MU 财报后 −6.22%；周日夜盘 QQQ +0.55%、SMH +0.16%（见 01）</div></li><li class="kt-item"><span class="kt-head"><strong>档位还是半仓：T2108 26.52 → 30.61，10 日 ratio 0.93、还差 0.07</strong></span><div class="kt-body">涨 4%+ 516 对跌 4%+ 228，跌 4%+ 这条过了；回踩和突破的股数都按每笔 $200 算（表里已减半）</div></li><li class="kt-item"><span class="kt-head"><strong>QQQ 在进攻区，VOO 离进攻线只差 0.30%</strong></span><div class="kt-body">QQQ 守进攻线 666.12；VOO 的进攻线 672.73、IWM 离 272.20 差 2.02%；50MA 上方只有 QQQE，200MA 上方是 RSP、QQQE</div></li><li class="kt-item"><span class="kt-head"><strong>12/16 是候选 Day 1、今天第 4 天进窗口，等你认</strong></span><div class="kt-body">FTD 只认 Day 4–7（12/21–12/24）；认的话守 12/16 最低（QQQ 627.83、VOO 632.14，其余在 FTD 那节）；没认之前 FTD 还是作废的</div></li><li class="kt-item"><span class="kt-head"><strong>今日主线：网安回来了，能碰，买回踩</strong></span><div class="kt-body">RS 77.3% → 86.4% / 新高占比 22.7% → 54.5%（门槛 45%）；周五 CIBR +4.27%；A / B 里没有网安票（都离 9EMA 太远或伸出去了），主线组里正在回踩的是 ESTC · QLYS；软件网安停建线周五解除</div></li><li class="kt-item"><span class="kt-head"><strong>A 级 4 只允许执行、B 级 0 只：突破恢复（12/18 你定的）</strong></span><div class="kt-body">A：PRM · CDNA · ATEX · ADPT；B：无；今天没有已在回踩区间内的</div></li><li class="kt-item"><span class="kt-head"><strong>今天众议院表决芯片出口管制；特朗普周五说想开除美联储理事库克</strong></span><div class="kt-body">INFQ 100 股没有止损单；十五张止损都在，贴在 0.7 ATR 以内的有 4 张、最近的是 ARGX 0.28 ATR；X 两轮都没采到、只有 12/19 那份；SEC 没扫成，要你当次同意</div></li></ol></div></section><section id="pullback"><h2>10 主线 · 钱在哪</h2><p class="source"><strong>Martin 法：能碰。</strong>核心纪律第一条的广度档位只管原方法，不压这一节；这里的仓位按「单笔风险 ÷ 止损」算（上限大盘 35%、小盘 25%）。</p><h3>A · 主线：网安 —— 能碰</h3><table class="fixed-cols"><colgroup><col style="width:32%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:17%"></colgroup><thead><tr><th class="">主题组</th><th class="ctr">RS线在上 / 组内</th><th class="ctr">RS占比</th><th class="ctr">新高占比</th><th class="ctr">延伸</th></tr></thead><tbody><tr><td><strong>网安</strong> · 不数并购票 ZS</td><td class="ctr">19 / 22</td><td class="ctr">86.4%</td><td class="ctr">54%（12/22）</td><td class="ctr">5 / 12（最远 4.4）</td></tr></tbody></table><p class="source">尺：你的 moomoo 主题组里 <strong>RS 占比 ≥65% <u>且</u> 新高占比 ≥45%</strong>＝主线，覆盖不足 8 只不判。<strong>主线里的票回调就买，浅回踩就进</strong> —— 领导板块不太深回调。口径日 2026-12-18。</p><h3>B · 主线雷达</h3><p class="empty-state"><span class="empty-tag es-none">无</span><span class="empty-note">量了 117 个板块（成分 ≥6 只），你主题组之外没有过线的。</span></p><p class="source">同一把尺（RS 占比 ≥65% 且 新高占比 ≥45%），量你 <strong>moomoo 主题组之外</strong>的板块，成分不到 6 只不算；RS 表里建过组的标在「你建的组」、排在没建组的后面。「上资金榜」＝近 10 个口径日上过「钱去了哪些板块」几天。已在你亮着的主线组里、不算漏的：Cybersecurity（网安）、网络安全（网安）。</p><h3>C · 在跑：主线领涨股 ＋ 暴涨好多天的（ADR ≥5%，离 9EMA >1×ATR）</h3><table class="fixed-cols"><colgroup><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:8%"><col style="width:10%"><col style="width:11%"><col style="width:8%"><col style="width:22%"></colgroup><thead><tr><th class="">TICKER</th><th class="">板块</th><th class="">涨了几天</th><th class="num">10日涨幅</th><th class="ctr">几倍 ADR</th><th class="">距 9EMA</th><th class="">9EMA（等回到这里）</th><th class="">ADR</th><th class="">这波还在吗</th></tr></thead><tbody><tr><td><strong>LSCC</strong></td><td>主线·网安</td><td><strong>9EMA 上 15 天</strong>· 连阳 6</td><td class="num up">+28.5%</td><td class="ctr">3.6×</td><td>+2.12 ATR</td><td>161.04</td><td>8.0%</td><td>+0.33 ATR</td></tr><tr><td><strong>BB</strong></td><td>主线·网安</td><td><strong>9EMA 上 17 天</strong>· 连阳 5</td><td class="num up">+18.7%</td><td class="ctr">2.8×</td><td>+1.94 ATR</td><td>11.30</td><td>6.6%</td><td>+1.38 ATR</td></tr><tr><td><strong>FFIV</strong></td><td>主线·网安</td><td><strong>9EMA 上 17 天</strong>· 连阳 4</td><td class="num up">+14.7%</td><td class="ctr">2.6×</td><td>+1.61 ATR</td><td>417.05</td><td>5.6%</td><td>+0.53 ATR</td></tr><tr><td><strong>S</strong></td><td>主线·网安</td><td><strong>9EMA 上 22 天</strong>· 连阳 4</td><td class="num up">+6.7%</td><td class="ctr">1.2×</td><td>+1.32 ATR</td><td>31.65</td><td>5.5%</td><td>+1.09 ATR</td></tr><tr><td><strong>FTNT</strong></td><td>主线·网安</td><td><strong>9EMA 上 19 天</strong>· 连阳 4</td><td class="num up">+6.5%</td><td class="ctr">1.1×</td><td>+1.47 ATR</td><td>174.97</td><td>5.7%</td><td>+1.02 ATR</td></tr><tr><td><strong>RBRK</strong></td><td>主线·网安</td><td><strong>9EMA 上 3 天</strong>· 连阳 4</td><td class="num up">+7.0%</td><td class="ctr">0.9×</td><td>+1.73 ATR</td><td>115.04</td><td>7.6%</td><td>+1.24 ATR</td></tr><tr><td><strong>NTSK</strong></td><td>主线·网安</td><td><strong>9EMA 上 4 天</strong>· 连阳 4</td><td class="num up">+6.5%</td><td class="ctr">0.8×</td><td>+1.48 ATR</td><td>35.26</td><td>8.3%</td><td>+1.20 ATR</td></tr><tr><td><strong>PANW</strong></td><td>主线·网安</td><td><strong>9EMA 上 4 天</strong>· 连阳 4</td><td class="num up">+4.5%</td><td class="ctr">0.8×</td><td>+1.35 ATR</td><td>453.31</td><td>5.6%</td><td>+0.85 ATR</td></tr><tr><td><strong>SAIL</strong></td><td>主线·网安</td><td><strong>9EMA 上 2 天</strong>· 连阳 2</td><td class="num up">+4.3%</td><td class="ctr">0.6×</td><td>+1.31 ATR</td><td>25.07</td><td>7.3%</td><td>+0.97 ATR</td></tr><tr><td><strong>TENB</strong></td><td>主线·网安</td><td><strong>9EMA 上 2 天</strong>· 连阳 2</td><td class="num up">+1.9%</td><td class="ctr">0.3×</td><td>+1.07 ATR</td><td>53.59</td><td>6.3%</td><td>+1.23 ATR</td></tr></tbody></table><p class="source">离 9EMA 超过 1×ATR，市值 ≥$20 亿。<strong>属于主线的，浅回踩就可以进</strong>（领导股不太深回调，等回到 9EMA 可能等不到）；不在主线里的，等它回到「9EMA」那一列附近、振幅收紧 —— <strong>回踩这一段你自己看图</strong>。另有 19 只未列入（按几倍 ADR 排序截断）。</p><h3>D · 钱去了哪些板块（2026-12-18 领涨 246 只）</h3><table class="fixed-cols"><colgroup><col style="width:17%"><col style="width:11%"><col style="width:9%"><col style="width:9%"><col style="width:14%"><col style="width:40%"></colgroup><thead><tr><th class="">板块</th><th class="ctr">领涨 / 成分</th><th class="ctr">命中率</th><th class="num">均涨</th><th class="">对应 ETF</th><th class="">领涨成员（按涨幅）</th></tr></thead><tbody><tr><td><strong>Crypto Mining</strong></td><td class="ctr">10 / 14</td><td class="ctr">71%</td><td class="num up">+7.52%</td><td>WGMI +5.70%</td><td>BTDR WULF CLSK CORZ IREN MARA HUT APLD CIFR RIOT</td></tr><tr><td><strong>Cybersecurity</strong></td><td class="ctr">17 / 26</td><td class="ctr">65%</td><td class="num up">+6.27%</td><td>CIBR +4.27%</td><td>RBRK ATEN TENB RPD SAIL QLYS S AKAM CRWD ZS FTNT CHKP …</td></tr><tr><td><strong>Cruise Lines</strong></td><td class="ctr">3 / 5</td><td class="ctr">60%</td><td class="num up">+6.46%</td><td>XLY +2.00%</td><td>NCLH CCL RCL</td></tr></tbody></table><p class="source">领涨＝涨幅 ≥4%、≥$3、市值 ≥3 亿、成交额 ≥2000 万。按「板块里有几成在领涨」排，不按只数 —— 大概念随便一天都有十几只在涨。均涨明显高于对应 ETF ＝ 钱在进二线，ETF 还没反映。快票池今日新增：SIND CHPT ANT ATER SILC TSAT ADIG XPRO TRXB</p><h3>E · 钱去了哪些行业（finviz 144 个行业 · 比板块 ETF 细）</h3><table class="fixed-cols"><colgroup><col style="width:24%"><col style="width:8%"><col style="width:9%"><col style="width:8%"><col style="width:7%"><col style="width:12%"><col style="width:8%"><col style="width:24%"></colgroup><thead><tr><th class="">行业</th><th class="num">相对量</th><th class="num">涨幅</th><th class="num">RS</th><th class="num">RSI</th><th class="">新高占比</th><th class="num">周</th><th class="">谁在动</th></tr></thead><tbody><tr class="row-group"><td colspan="8">钱挤进去了 · 相对成交量前 6（这才是「钱去了哪」）</td></tr><tr><td>REIT·工业</td><td class="num">3.75</td><td class="num up">+0.04%</td><td class="num dn">-5.1</td><td class="num">47</td><td>7.1% (1/14)</td><td class="num up">+0.78%</td><td>PLD -0.2 ｜ 最猛 COLD +2.1</td></tr><tr class="row-warn"><td>酒店住宿</td><td class="num">3.50</td><td class="num up">+0.60%</td><td class="num dn">-9.6</td><td class="num">44</td><td>0.0% (0/8)</td><td class="num dn">-3.87%</td><td>MAR +1.2 ｜ 最猛 INTG -5.1</td></tr><tr class="row-warn"><td>农业投入品</td><td class="num">3.44</td><td class="num up">+1.57%</td><td class="num dn">-6.3</td><td class="num">43</td><td>0.0% (0/12)</td><td class="num up">+0.75%</td><td>NTR +2.0 ｜ 最猛 AVD -14.4</td></tr><tr><td>消费电子</td><td class="num">3.02</td><td class="num up">+2.72%</td><td class="num dn">-4.7</td><td class="num">45</td><td>5.9% (1/17)</td><td class="num dn">-0.23%</td><td>AAPL +2.7 ｜ 最猛 RIME -27.9</td></tr><tr><td>特种化学品</td><td class="num">3.02</td><td class="num up">+0.57%</td><td class="num dn">-6.6</td><td class="num">40</td><td>0.0% (0/39)</td><td class="num dn">-1.48%</td><td>LIN +0.4 ｜ 最猛 ODC -8.0</td></tr><tr><td>日用个护</td><td class="num">2.96</td><td class="num up">+0.96%</td><td class="num dn">-7.2</td><td class="num">47</td><td>8.0% (2/25)</td><td class="num dn">-0.63%</td><td>PG +1.4 ｜ 最猛 TANH -18.4</td></tr><tr class="row-group"><td colspan="8">只是涨得多 · 涨幅榜里没进相对量榜的 6 个（「哪里涨了」≠「钱去了哪」）</td></tr><tr><td>广告代理</td><td class="num">2.33</td><td class="num up">+7.52%</td><td class="num dn">-3.2</td><td class="num">54</td><td>9.4% (3/32)</td><td class="num up">+7.04%</td><td>APP +9.2 ｜ 最猛 WIMI +14.4</td></tr><tr><td>应用软件</td><td class="num">2.31</td><td class="num up">+1.16%</td><td class="num dn">-5.9</td><td class="num">46</td><td>13.9% (5/36)</td><td class="num up">+10.21%</td><td>SAP +1.9 ｜ 最猛 NAVN +7.4</td></tr><tr><td>焦煤</td><td class="num">1.91</td><td class="num up">+4.80%</td><td class="num up">+1.0</td><td class="num">51</td><td>0.0% (0/4)</td><td class="num up">+5.95%</td><td>HCC +3.9 ｜ 最猛 AMR +6.5</td></tr><tr><td>油气钻井</td><td class="num">1.62</td><td class="num up">+4.49%</td><td class="num up">+3.1</td><td class="num">53</td><td>0.0% (0/9)</td><td class="num up">+8.22%</td><td>RIG +4.3 ｜ 最猛 PTEN +7.1</td></tr><tr><td>整车制造</td><td class="num">1.70</td><td class="num up">+4.25%</td><td class="num dn">-4.4</td><td class="num">46</td><td>0.0% (0/24)</td><td class="num up">+8.86%</td><td>TSLA +4.6 ｜ 最猛 PSNY +19.5</td></tr><tr><td>软件基础设施</td><td class="num">1.74</td><td class="num up">+3.29%</td><td class="num up">+4.4</td><td class="num">60</td><td>32.4% (12/37)</td><td class="num up">+6.93%</td><td>MSFT +2.9 ｜ 最猛 RBRK +9.7</td></tr></tbody></table><p class="source"><strong>涨幅是市值加权</strong>（finviz 自己的口径，实测三个行业对拍确认）；<strong>RS ＝ 成分 5 日超额中位数</strong>（对 QQQ，和全报告同一把尺）、<strong>RSI ＝ 成分 RSI14 中位数</strong> —— 这两列都走中位数，一只大票拉不动 ｜ <strong>标黄的那几行 ＝ 涨幅和等权符号相反</strong>（等权还在算，只是不占列了） —— 行业那一个数和它的成分在说反话 ｜ 新高占比用主线那把尺（52 周高 5% 内），≥40% 标绿 ｜ 成分每行业只取市值前 40 只（已披露的截断）；被截断的：应用软件、特种化学品、软件基础设施</p></section><section id="setup"><h2>11 机会扫描 / Setup（核心）</h2><span class="method-tag">方法1 · Market Leader</span><table class="fixed-cols"><colgroup><col style="width:11%"><col style="width:16%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:22%"></colgroup><thead><tr><th class="">TICKER</th><th class="">板块</th><th class="">Tight（5日）</th><th class="">20MA</th><th class="">50MA</th><th class="">结论</th></tr></thead><tbody><tr><td>MSI</td><td>通讯设备 · IYZ</td><td>否（5.4% · 2.53 ATR）</td><td>企稳（+1.0 ATR）</td><td>未回踩（+3.8 ATR）</td><td>观察：20MA企稳，未 tight</td></tr><tr><td>APG</td><td>建筑工程 · PAVE</td><td>否（6.5% · 2.00 ATR）</td><td>企稳（+0.2 ATR）</td><td>企稳后已弹离（+1.6 ATR）</td><td>观察：20MA企稳，未 tight</td></tr><tr><td>LSCC</td><td>半导体 · SOXX</td><td>否（22.1% · 3.61 ATR）</td><td>未回踩（+4.4 ATR）</td><td>未回踩（+5.8 ATR）</td><td>不符合</td></tr><tr><td>IYZ</td><td>通讯设备 · IYZ</td><td>否（8.3% · 3.35 ATR）</td><td>未回踩（+4.1 ATR）</td><td>未回踩（+4.7 ATR）</td><td>不符合</td></tr><tr><td>ANET</td><td>AI 网络</td><td>否（18.6% · 3.50 ATR）</td><td>企稳后已弹离（+2.9 ATR）</td><td>企稳后已弹离（+3.2 ATR）</td><td>不符合</td></tr><tr><td>OOMA</td><td>云通讯</td><td>否（13.2% · 2.92 ATR）</td><td>未回踩（+4.0 ATR）</td><td>未回踩（+4.6 ATR）</td><td>不符合</td></tr><tr><td>TTWO</td><td>电子游戏</td><td>否（16.4% · 3.27 ATR）</td><td>跌破（-1.3 ATR）</td><td>跌破（-0.4 ATR）</td><td>不符合</td></tr><tr><td>NTSK</td><td>网安</td><td>否（22.0% · 3.18 ATR）</td><td>企稳后已弹离（+2.7 ATR）</td><td>未回踩（+4.8 ATR）</td><td>不符合</td></tr><tr><td>NET</td><td>网安 · CIBR</td><td>否（20.6% · 3.03 ATR）</td><td>企稳后已弹离（+1.6 ATR）</td><td>企稳后已弹离（+2.3 ATR）</td><td>不符合</td></tr></tbody></table><span class="method-tag">方法2 · 强势板块全量Setup扫描</span><h3>第 1 步 · 今日 RS 最强 5 板块（候选只从这里面挑）</h3><table class="fixed-cols"><colgroup><col style="width:5%"><col style="width:9%"><col style="width:7%"><col style="width:13%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:24%"></colgroup><thead><tr><th class="">排名</th><th class="">TICKER</th><th class="ctr">RS(1周)</th><th class="">阶段</th><th class="num">5日%</th><th class="num">1月%</th><th class="num">RS10</th><th class="ctr">剔1根名次</th><th class="">距50MA</th><th class="">延伸档位</th></tr></thead><tbody><tr><td>1</td><td>WGMI</td><td class="ctr">+11.3</td><td>Stage 4 下降</td><td class="num up">+17.10%</td><td class="num dn">-0.90%</td><td class="num dn">-0.7</td><td class="ctr">1</td><td>-1.18×ATR</td><td>ok</td></tr><tr><td>2</td><td>ARKG</td><td class="ctr">+5.6</td><td>Stage 2 上升</td><td class="num up">+11.45%</td><td class="num up">+13.50%</td><td class="num dn">-0.3</td><td class="ctr">→4</td><td>0.46×ATR</td><td>ok</td></tr><tr><td>3</td><td>SOXX</td><td class="ctr">+5.5</td><td>Stage 4 下降</td><td class="num up">+11.37%</td><td class="num up">+5.01%</td><td class="num up">+4.7</td><td class="ctr">→11</td><td>-0.06×ATR</td><td>ok</td></tr><tr><td>4</td><td>ARKK</td><td class="ctr">+4.9</td><td>Stage 4 下降</td><td class="num up">+10.69%</td><td class="num up">+7.94%</td><td class="num up">+3.0</td><td class="ctr">3</td><td>0.07×ATR</td><td>ok</td></tr><tr><td>5</td><td>CIBR</td><td class="ctr">+3.9</td><td>Stage 2 上升</td><td class="num up">+9.69%</td><td class="num up">+21.21%</td><td class="num up">+0.9</td><td class="ctr">2</td><td>3.41×ATR</td><td>HIGH（只做回踩类）</td></tr></tbody></table><div class="callout"><div class="co-list"><div class="co-item"><strong>强势</strong>：没有「50MA 上方 ＋ 成分跟上」的</div><div class="co-item"><strong>需确认</strong>：CIBR（+3.41 ATR，延伸档 HIGH）、ARKG（+0.46 ATR，39% 跑赢）、ARKK（+0.07 ATR，45% 跑赢）</div><div class="co-item"><strong>暂避</strong>：SOXX 在 50MA 下方 0.06 ATR、WGMI 在 50MA 下方 1.18 ATR</div><div class="co-item"><strong>小结</strong>：A / B 4 只里 3 只来自 ① 池，另 1 只来自「钱在哪」</div><div class="co-item">SOXX 剔掉最强一根掉到第 11。</div><div class="co-item"><strong>去重挤掉 2 只</strong>：<strong>EUV</strong>（和 SOXX 相关 <strong>0.98</strong>） · <strong>SMH</strong>（和 SOXX 相关 <strong>0.99</strong>）</div><div class="co-item"><strong>名次构成</strong>：<strong>SOXX 第 3 → 剔掉最强一根第 11</strong>。</div><div class="co-item">↔️ <strong>10 日在反向</strong>：WGMI RS +11.3 对 <strong>RS10 -0.7</strong> · ARKG RS +5.6 对 <strong>RS10 -0.3</strong>。</div><div class="co-item"><strong>只是读数，回测证明不能当闸门。</strong></div></div></div><h4>这 5 个板块的成分分布（ETF 单值 vs 成分）</h3><table class="fixed-cols"><colgroup><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:10%"><col style="width:9%"><col style="width:5%"><col style="width:51%"></colgroup><thead><tr><th class="">板块</th><th class="num">RS(1周)</th><th class="num">ETF%</th><th class="num">成分中位%</th><th class="ctr">跟上比例</th><th class="ctr">n</th><th class="">结论 / 上尾是谁</th></tr></thead><tbody><tr><td>WGMI<br>RS 最强 1</td><td class="num up">+11.3</td><td class="num dn">-0.90%</td><td class="num dn">-6.33%</td><td class="ctr">33%</td><td class="ctr">15</td><td><strong>成分没跟上</strong>：只有 33% 跑赢 ETF，中位数 -6.3% 却比 ETF 低 5.4 个点 —— <strong>这是少数票的行情，不是板块行情。</strong><br>上尾（P90 +14.3%）：<strong>CIFR</strong> +19%、<strong>CRWV</strong> +16%、<strong>HUT</strong> +12%<br>口径：成分名单来自 moomoo「加密矿企」板块（比发行商持仓宽）。</td></tr><tr><td>ARKG<br>RS 最强 2</td><td class="num up">+5.6</td><td class="num up">+13.50%</td><td class="num up">+10.23%</td><td class="ctr">39%</td><td class="ctr">28</td><td><strong>成分没跟上</strong>：只有 39% 跑赢 ETF，中位数 +10.2% 却比 ETF 低 3.3 个点 —— <strong>这是少数票的行情，不是板块行情。</strong><br>上尾（P90 +26.6%）：<strong>CMPS</strong> +38%、<strong>VCYT</strong> +33%、<strong>BEAM</strong> +30%</td></tr><tr><td>SOXX<br>RS 最强 3</td><td class="num up">+5.5</td><td class="num up">+5.01%</td><td class="num up">+6.80%</td><td class="ctr">60%</td><td class="ctr">25</td><td><strong>成分跟上了</strong>：60% 的成分跑赢 ETF、中位数 +6.8% —— 这是真板块行情。<br>上尾（P90 +16.1%）：<strong>MTSI</strong> +23%、<strong>MRVL</strong> +20%、<strong>MPWR</strong> +17%</td></tr><tr><td>ARKK<br>RS 最强 4</td><td class="num up">+4.9</td><td class="num up">+7.94%</td><td class="num up">+6.08%</td><td class="ctr">45%</td><td class="ctr">40</td><td>45% 的成分跑赢 ETF、中位数 +6.1%，没有明确方向。<br>上尾（P90 +30.3%）：<strong>RBLX</strong> +52%、<strong>CBRS</strong> +51%、<strong>VCYT</strong> +33%</td></tr></tbody></table><div class="callout"><div class="co-list"><div class="co-item">🔎 <strong>WGMI 是少数票的行情</strong>：只有 33% 跑赢、成分中位 −6.33%（ETF −0.90%）</div><div class="co-item"><strong>ARKG 是少数票的行情</strong>：只有 39% 跑赢、成分中位 +10.23%（ETF +13.50%）</div><div class="co-item"><strong>SOXX 成分跟上了</strong>：25 只成分中位 +6.80%、ETF +5.01%，60% 跑赢（上尾 MTSI +23%、MRVL +20%）</div><div class="co-item"><strong>ARKK</strong>：40 只成分中位 +6.08%、ETF +7.94%，45% 跑赢，方向不明（上尾 RBLX +52%、CBRS +51%）</div><div class="co-item">CIBR 不在这张表里。</div></div></div><h3>第 2 步 · Setup 扫描（强势板块 ＋ 钱在哪）</h3><table class="fixed-cols"><colgroup><col style="width:7%"><col style="width:22%"><col style="width:20%"><col style="width:15%"><col style="width:8%"><col style="width:7%"><col style="width:13%"><col style="width:8%"></colgroup><thead><tr><th class="">TICKER</th><th class="">状态</th><th class="">形态确认</th><th class="">ADR% · ATR区间</th><th class="num">RS(14日)</th><th class="num">RSI</th><th class="">板块</th><th class="ctr">评分</th></tr></thead><tbody><tr class="row-group"><td colspan="8">① 强势板块 · RS 最强（可选股：WGMI · ARKG · SOXX · ARKK · CIBR）</td></tr><tr><td>VRSN</td><td>也在钱在哪：行业·软件基础设施<br>区间收紧</td><td>tight · pullback · 2 wick</td><td>ADR 2.65% · 收缩</td><td class="num up">+2.6</td><td class="num">58</td><td>软件</td><td class="ctr">5</td></tr><tr><td>MSI</td><td>跟踪中（12-17 起）</td><td>pullback · 2 wick</td><td>ADR 2.19% · 扩张</td><td class="num up">+2.7</td><td class="num">64</td><td>通讯设备 · IYZ</td><td class="ctr">3</td></tr><tr><td>CDNA</td><td>跟踪中（12-21 起）</td><td>pullback · 2 wick</td><td>ADR 5.69% · 扩张</td><td class="num up">+12.1</td><td class="num">61</td><td>基因组主题 ETF · ARKG</td><td class="ctr">2</td></tr><tr><td>ADPT</td><td>跟踪中（12-21 起）</td><td>tight 突破</td><td>ADR 5.00% · 扩张</td><td class="num up">+5.5</td><td class="num">62</td><td>基因组主题 ETF · ARKG</td><td class="ctr">2</td></tr><tr><td>RPD</td><td>也在钱在哪：主线·网安 / 雷达·Cybersecurity 等<br>跟踪中（12-03 起）</td><td>2 wick</td><td>ADR 8.74% · 收缩</td><td class="num up">+18.0</td><td class="num">67</td><td>网安 · CIBR</td><td class="ctr">2</td></tr><tr><td>RDWR</td><td>距高 4.5%</td><td>2 wick</td><td>ADR 6.21% · 扩张</td><td class="num up">+25.8</td><td class="num">74 超买</td><td>网安 · CIBR</td><td class="ctr">2</td></tr><tr><td>CSCO</td><td>也在钱在哪：雷达·Cybersecurity / 雷达·网络安全 等<br>跟踪中（08-05 起）</td><td>2 wick</td><td>ADR 4.50% · 扩张</td><td class="num up">+33.8</td><td class="num">76 超买</td><td>网安 · CIBR</td><td class="ctr">2</td></tr><tr><td>SAIL</td><td>也在钱在哪：主线·网安 / 雷达·Cybersecurity 等<br>跟踪中（12-18 起）</td><td>2 wick</td><td>ADR 7.82% · 收缩</td><td class="num up">+14.9</td><td class="num">63</td><td>网安 · CIBR</td><td class="ctr">2</td></tr><tr class="row-group"><td colspan="8">② 钱在哪 · 主线组 / 主线雷达 / 领涨扎堆 / finviz 行业</td></tr><tr><td>TYL</td><td>钱在哪：行业·应用软件<br>注意：收在 21EMA（410.78）下<br>贴 20EMA</td><td>spring</td><td>ADR 2.87% · 扩张</td><td class="num dn">-1.5</td><td class="num">49</td><td>软件 · IGV</td><td class="ctr">5</td></tr><tr><td>CHYM</td><td>钱在哪：行业·应用软件<br>区间收紧</td><td>tight · pullback</td><td>ADR 3.71% · 收缩</td><td class="num up">+1.3</td><td class="num">53</td><td>软件 · IGV</td><td class="ctr">5</td></tr><tr><td>ADP</td><td>钱在哪：行业·应用软件<br>跟踪中（08-14 起）</td><td>pullback · spring</td><td>ADR 2.04% · 扩张</td><td class="num dn">-0.4</td><td class="num">54</td><td>软件 · IGV</td><td class="ctr">5</td></tr><tr><td>PCOR</td><td>钱在哪：行业·应用软件<br>注意：收在 21EMA（75.23）下<br>贴 20EMA</td><td>spring · 2 wick</td><td>ADR 3.55% · 收缩</td><td class="num dn">-0.5</td><td class="num">51</td><td>软件 · IGV</td><td class="ctr">5</td></tr><tr><td>PCTY</td><td>钱在哪：行业·应用软件<br>注意：收在 21EMA（177.85）下<br>跟踪中（11-27 起）</td><td>spring</td><td>ADR 3.39% · 收缩</td><td class="num dn">-1.7</td><td class="num">47</td><td>软件 · IGV</td><td class="ctr">5</td></tr><tr><td>OMC</td><td>钱在哪：行业·广告代理<br>注意：收在 21EMA（88.25）下<br>跟踪中（12-11 起）</td><td>spring</td><td>ADR 2.40% · 扩张</td><td class="num dn">-3.4</td><td class="num">45</td><td>XLC</td><td class="ctr">5</td></tr><tr><td>EXR</td><td>钱在哪：行业·REIT·工业<br>贴 20EMA</td><td>spring</td><td>ADR 1.92% · 扩张</td><td class="num dn">-1.1</td><td class="num">52</td><td>XLRE</td><td class="ctr">5</td></tr><tr><td>PSA</td><td>钱在哪：行业·REIT·工业<br>注意：收在 21EMA（326.33）下<br>贴 20EMA</td><td>spring</td><td>ADR 1.77% · 扩张</td><td class="num dn">-1.5</td><td class="num">48</td><td>XLRE</td><td class="ctr">5</td></tr></tbody></table><div class="callout"><strong>今天档位是半仓</strong>：回踩、突破的股数都在「止损 · 股数」那一列（已按每笔 $200 算，同一个止损、二选一）。<strong>不收收盘高出 9EMA 超过 1.00 ATR 的</strong>（12/02 你定的，12/03 起）。<strong>停建线只剩 AI 硬件一条</strong>（SMH 在 50MA 下方 3.5%），今天这 4 只都不在上面。<strong>回踩限价</strong>：<strong>4 只都收在区间上方，今天没有已在区间内的</strong>；3 个交易日的窗口内都没有财报。</div><span class="method-tag">方法5 · X trader setup提取</span><div class="x-roster"><span class="x-roster-l">被点名</span><span class="x-chip">LSCC</span><span class="x-chip">CVNA</span><span class="x-chip">CHYM</span><span class="x-chip">GOOGL</span><span class="x-chip">SOFI</span><span class="x-chip">SPY</span></div><div class="x-meta">宏观 6 条 · 个股 6 条 ｜ 来源：xdesk 2026-12-21（当天无 xdesk 文件，回退读 <strong>x_intraday_20261219.json</strong>）（90 条原始、15 个账号），<strong>未重新扫 X</strong>——同一份落盘数据重跑结果一致，可对账。 ｜ <a href="../xdesk/2026-12-19-x.html">xdesk 12/19 全文与图 →</a></div><h3>X trader 台账（点名之后走成什么样）</h3><table class="fixed-cols"><colgroup><col style="width:10%"><col style="width:14%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:38%"></colgroup><thead><tr><th class="">提及日</th><th class="">账号</th><th class="">TICKER</th><th class="num">提及时价</th><th class="num">最新收盘</th><th class="num">自提及%</th><th class="">备注</th></tr></thead><tbody><tr><td>2026-12-18</td><td>@LeifSoreide</td><td>CHYM</td><td class="num">33.98</td><td class="num">33.98</td><td class="num up">+0.00%</td><td>CHYM 杯柄形态，回踩到底部上沿、有量的支撑进来，最近买的（「第二只老鼠吃到奶酪？」）（美东周五 10:41；CHYM 周五收 33.98，−0.67%）</td></tr><tr><td>2026-12-18</td><td>@OliverKell_</td><td>CVNA</td><td class="num">79.66</td><td class="num">79.66</td><td class="num up">+0.00%</td><td>CVNA 周线：关注的人少、他喜欢——只有 2.5 倍市销率、空头回补天数 8 天，回调里相对强度很好；上一辆车在这买的、下一辆也会；不是他会重仓的票，但大盘撑住的话喜欢它（美东周五 12:20；CVNA 周五收 79.66，+2.96%）</td></tr><tr><td>2026-12-18</td><td>@OliverKell_</td><td>LSCC</td><td class="num">185.09</td><td class="num">185.09</td><td class="num up">+0.00%</td><td>LSCC 在名单上却错过了；2020 年他重仓 LVGO（24/25 买、40 左右卖掉三分之二），之后它走出牛旗、涨了 4–5 倍——希望 LSCC 也给类似的旗形机会。他认为它现在「明显是第一」，教科书式的，但没出手（美东周五 12:36；LSCC 周五收 185.09，+2.06%）</td></tr><tr><td>2026-12-18</td><td>@StockMarketNerd</td><td>SOFI</td><td class="num">13.13</td><td class="num">13.13</td><td class="num up">+0.00%</td><td>仍看多 SOFI、最近在加仓：可能还要波动、可能需要更松的美联储，但他愿意等——跨利率周期越来越赚钱地复利、不再依赖融资、会员增长和活跃度好于其他金融科技、全牌照无网点有成本优势、坚持对冲；大多数被打烂的票不该抄底，这只是例外，现在听到的话跟 4 年前它从 4 涨到 30 之前一样（美东周五 09:14；SOFI 周五收 13.13，+4.12%）</td></tr><tr><td>2026-12-18</td><td>@aleabitoreddit</td><td>GOOGL</td><td class="num">282.49</td><td class="num">282.49</td><td class="num up">+0.00%</td><td>说实话不确定 ANT 长期还撑不撑得住：布林把谷歌的资源全押在递归自我改进上，也不听 Dario 叫竞争对手「慢下来」。他认为谷歌最终会胜出（美东周五 10:21；GOOGL 周五收 282.49，+0.92%；ANT 同日 +12.78%）</td></tr><tr><td>2026-12-18</td><td>@LeifSoreide</td><td>SAIL</td><td class="num">27.39</td><td class="num">27.39</td><td class="num up">+0.00%</td><td>（多只名单手拆）PANW 离上个买点涨了 30%、感觉太远，趁强卖了；在头号组里重新买了 SAIL 和 CRWD，尽量跟着领涨股——最近网安新闻太多（美东周五 10:26；SAIL 周五收 27.39，+6.66%）</td></tr><tr><td>2026-12-18</td><td>@LeifSoreide</td><td>CRWD</td><td class="num">255.14</td><td class="num">255.14</td><td class="num up">+0.00%</td><td>（多只名单手拆）PANW 离上个买点涨了 30%、感觉太远，趁强卖了；在头号组里重新买了 SAIL 和 CRWD，尽量跟着领涨股——最近网安新闻太多（美东周五 10:26；CRWD 周五收 255.14，+5.82%）</td></tr><tr><td>2026-12-16</td><td>@aleabitoreddit</td><td>COHR</td><td class="num">258.98</td><td class="num">293.34</td><td class="num up">+13.27%</td><td>他自己的五只之一：产品分散最好，光子链长约 200 亿美元以上（美东周三 01:21 发；COHR 收 258.98，+3.10%）</td></tr><tr><td>2026-12-15</td><td>@RichardMoglen</td><td>ATEN</td><td class="num">37.94</td><td class="num">44.19</td><td class="num up">+16.47%</td><td>ATEN 就在枢轴点下面一点（图）（美东周二 13:21；图上枢轴 38.49；收 37.94，+1.72%）</td></tr><tr><td>2026-12-15</td><td>@ohiain</td><td>NTSK</td><td class="num">34.05</td><td class="num">39.29</td><td class="num up">+15.39%</td><td>NTSK 扫了前低后往 9EMA 上推（美东周二 13:02 发、图是 09:59 的；当天低 32.10、收 34.05，+3.78%）</td></tr><tr><td>2026-12-15</td><td>@RichardMoglen</td><td>PANW</td><td class="num">439.64</td><td class="num">487.45</td><td class="num up">+10.87%</td><td>PANW 在枢轴点翻了上来，新的关键低点已经出来（图）（美东周二 15:42；图上枢轴 432.32；当天低 420.49、收 439.64，+2.21%。他说「关键低点」看的是盘中最低价）</td></tr><tr><td>2026-12-15</td><td>@ohiain</td><td>PANW</td><td class="num">439.64</td><td class="num">487.45</td><td class="num up">+10.87%</td><td>PANW 在 9EMA／前高枢轴想翻红收回（美东周二 13:02 发、图是 10:01 的；当天低 420.49、收 439.64，+2.21%）</td></tr><tr><td>2026-12-14</td><td>@aleabitoreddit</td><td>AXTI</td><td class="num">32.41</td><td class="num">41.22</td><td class="num up">+27.18%</td><td>AXTI 只有四季度年化利润的约 14 倍；磷化铟之外，砷化镓衬底可能再来一轮。COHR、AAOI 说 2027 年衬底够用，第二波瓶颈在 2028 年；风险是子公司通美 2028 年上市后，美国母公司怎么估值（美东周一 05:06；AXTI 收 32.41，−3.71%）</td></tr><tr><td>2026-12-14</td><td>@LeifSoreide</td><td>ANT</td><td class="num">123.21</td><td class="num">155.07</td><td class="num up">+25.86%</td><td>ANT 在解禁前一天突破：周二起最多 3.03 亿股可以卖，约是 IPO 发行量的 27%。谷歌 2004 年也有同样的担心，分批解禁一路涨上去；解禁期间能守住突破，才说明问题。做多杯柄形 IPO 底（美东周一 10:18；3.03 亿股和日期网上已核。当天他就反手了，见 15:16 那条）</td></tr><tr><td>2026-12-14</td><td>@ohiain</td><td>ANT</td><td class="num">123.21</td><td class="num">155.07</td><td class="num up">+25.86%</td><td>ANT 早盘明显强：收复上市以来锚定 VWAP 后买盘很积极，第一次回踩也守住 65 分钟 50EMA 和缺口支撑；进入 IPO 价格发现阶段，他会紧盯（美东周一 10:56；ANT 随后冲高回落，收盘 +1.29%）</td></tr><tr><td>2026-12-14</td><td>@RichardMoglen</td><td>LSCC</td><td class="num">153.72</td><td class="num">185.09</td><td class="num up">+20.41%</td><td>LSCC 突破，把它算作硬件层的网络安全主题（美东周一 11:43；LSCC 收 153.72，+3.15%，量是 20 日均量 2.6 倍；但从盘中高 163.19 回落了近 6%）</td></tr></tbody></table><div class="callout"><div class="co-list"><div class="co-item">🐦 <strong>X 只有 12/19 那份（到美东周五晚）；12/20、12/21 两轮都被 Cloudflare 拦了</strong>。周五新点名 7 只，都是多头：LSCC · CVNA（@OliverKell_）、CHYM · SAIL · CRWD（@LeifSoreide）、SOFI、GOOGL</div><div class="co-item">周五 LSCC +2.06%、SAIL +6.66%、CRWD +5.82%。没有一只进今天的 A / B</div><div class="co-item">LSCC 卡在延伸、CHYM 卡在 RS −5.4、SAIL 离 9EMA 太远，其余不在两池里。</div></div></div><span class="method-tag">方法8 · 轧空候选股扫描</span><p class="empty-state"><span class="empty-tag es-parked">暂停</span><span class="empty-note">每日扫描 2026-08-07 起暂停（iborrowdesk 借券费率源连续三周不可用；24 个交易日只产出过 1 次候选）。&lt;strong&gt;改为按需查证&lt;/strong&gt;——你点名哪只，用 FINRA 短仓 + 做空成交量现算。</span></p><span class="method-tag">方法9 · Episodic Pivot（催化剂在手 · 事前预案）</span><table class="fixed-cols"><colgroup><col style="width:8%"><col style="width:26%"><col style="width:14%"><col style="width:10%"><col style="width:24%"><col style="width:18%"></colgroup><thead><tr><th class="">TICKER</th><th class="">催化剂</th><th class="">时间（ET · SGT）</th><th class="">来源</th><th class="">为什么重要</th><th class="">盯什么</th></tr></thead><tbody><tr><td>芯片出口管制</td><td>参议院周日凌晨一致同意通过一揽子（AI OVERWATCH / Chip Security / MATCH ＋ 两项），众议院今天按三分之二多数的程序表决，过了送总统；文本还没公布</td><td>12/21（表决时刻各家没写齐）</td><td>CNBC · Fox Business · Al Jazeera · Politico 转载</td><td>NVDA 周五 +2.50%、周日夜盘 +1.86%；AMD 夜盘 +0.04%；SMH +0.50%、夜盘 +0.16%</td><td>众议院过不过、文本里写了什么；NVDA 是点名豁免，支撑价待你给</td></tr><tr><td>利率 / 数据</td><td>周五密歇根信心终值 56.4、1 年通胀预期 3.5%；这周 12/22 谘商会信心，12/23 PCE ＋ 三季度 GDP ＋ 耐用品订单</td><td>12-23 08:30 ET · 21:30 SGT</td><td>newsquawk · tradingeconomics</td><td>10 年期 4.98%（+1 个基点）、TLT +0.10%（区间 68%）；UUP +0.49%、RSI 70.6</td><td>10 年期会不会收回 5% 上方；周三核心 PCE</td></tr><tr><td>网安</td><td>你持有 BUG · NTSK · PANW · OKTA · ZS 五只，同一个方向；周五富国上调 ZS / PANW / OKTA 目标价，PANW 12/17 宣布收购 Clutch Security</td><td>12/18</td><td>tradebook · HK MoneyClub · TokenPost</td><td>CIBR +4.27%、离 50MA +14.27%；IGV +3.19%、站回 50MA 上方 2.06%（12/17 在下方 1.19%）</td><td>软件网安那条停建线周五解除了；五只同向，回吐也会一起</td></tr><tr><td>指数调仓</td><td>纳指 100 年度调整今天开盘前生效（加 ANT · GM · HLT · KMB · MDLN，剔 ALNY · CRWV · DXCM · MCHP · ODFL）；SSNC 今天收盘进标普 400</td><td>12/21</td><td>Nasdaq 新闻稿转载 · 标普道琼斯指数新闻稿</td><td>ANT 周五 +12.78%、周日夜盘 −3.25%；CRWV +7.56%、夜盘 +3.46%</td><td>被动买盘周五收盘前已经买完；ANT 1–2 月有解禁</td></tr><tr><td>油 / 伊朗</td><td>霍尔木兹又有散货船、油轮各一艘被击中起火；周一早盘布油约 90.5 美元，上周涨约 6%</td><td>12/21</td><td>3news · newsquawk</td><td>USO 周五 +0.44%、周日夜盘 −0.71%；XLE +2.32%（区间 89%）</td><td>只是读数；你没有能源仓</td></tr><tr><td>财报 / 短周</td><td>12/22 盘前 PAYX、盘后 KBH；12/24 提前收盘、12/25 圣诞休市</td><td>12/22–12/25</td><td>Nasdaq 财报日历（沿用 12/17 那份）</td><td>持仓里没有这周出财报的；PAYX 周五 +1.83%、KBH −2.61%</td><td>今天财报日历又没抓到新的，12/23 以后的看不到</td></tr></tbody></table><div class="callout"><div class="co-list"><div class="co-item">四条口径逐条查过：① 财报 —— 今天日历里只有一只小票，12/22 PAYX / KBH</div><div class="co-item">② 13F / 13D / 13G —— <strong>SEC 没扫成，需要你当次同意</strong>（定时跑不发）</div><div class="co-item">③ 政策 —— 众议院今天表决芯片出口管制一揽子（参议院周日凌晨已过），12/23 PCE</div><div class="co-item">④ X 周五新点名 7 只，都是多头：LSCC · CVNA · CHYM · SAIL · CRWD · SOFI · GOOGL。</div></div></div><h3>事件缺口延续（独立品类 · 不进 A/B/C）</h3><p class="empty-state"><span class="empty-tag es-none">无</span><span class="empty-note">今日无符合口径的候选（缺口 ≤5% + 具体催化 + 止损能放进 10%）。</span></p><div class="callout"><div class="co-list"><div class="co-item">规则照 8/05（缺口 ≤5% ＋ 具体催化 ＋ 止损放得进 10%）。<strong>今天没有候选</strong>：周末没有个股层面的财报或公告，今天的财报日历里只有一只小票</div><div class="co-item">芯片出口管制法案是政策事件、众议院今天才表决，结果没出（NVDA 周日夜盘 +1.86%）</div><div class="co-item">网安那五只周五已经涨了 4.6%–9.0%，加上周日夜盘都超过 5%。</div></div></div><h3>综合候选 · A/B/C 分级</h3><table class="fixed-cols"><colgroup><col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:16%"><col style="width:13%"><col style="width:12%"><col style="width:10%"><col style="width:10%"><col style="width:16%"></colgroup><thead><tr><th class="ctr">TICKER</th><th class="">板块</th><th class="">位置</th><th class="">Setup</th><th class="">回踩限价（21–9EMA）</th><th class="">止损 · 股数</th><th class="">触发</th><th class="">失效</th><th class="">备注</th></tr></thead><tbody><tr class="row-group"><td colspan="9">A级 · 允许执行</td></tr><tr><td class="ctr">PRM</td><td>特种化学品（钱在哪 · 行业）</td><td>9EMA 上</td><td>双底：26.93（12-10） → 再探 29.34（12-16），没破前低。RS <strong>+3.6</strong>、ADR <strong>5.60%</strong>、20 日额 $96M、触发→止损 <strong>1.38 ATR</strong>。</td><td>29.71 – 30.05（收盘高出上沿 0.5 ATR）</td><td>止损 28.89（0.7 ATR）<br>回踩 172 股<br>突破 77 股</td><td><strong>31.47</strong>（昨高上方一档）</td><td><strong>29.21</strong>（昨低下方 0.60 ATR ＝ 缓冲 7.18%）</td><td>评分 2 · 风险 2.26（<strong>7.18%</strong>）。双底；周五 +1.05%、区间 57%；连涨 3 天（+3.7%）；高出回踩区间 0.5 ATR。</td></tr><tr><td class="ctr">CDNA</td><td>生科（强势板块池 · ARKG）</td><td>9EMA 上</td><td>突破位 88.22（2026-12-17 量1.95×）；三重底（更早还有一次低点）：77.76（12-02） → 再探 78.1（12-11），没破前低。RS <strong>+2.7</strong>、ADR <strong>5.69%</strong>、20 日额 $143M、触发→止损 <strong>1.28 ATR</strong>。</td><td>82.37 – 85.11（收盘高出上沿 0.6 ATR）；下沿低于失效位</td><td>止损 81.86（0.7 ATR）<br>回踩 61 股<br>突破 22 股</td><td><strong>90.70</strong>（昨高上方一档）</td><td><strong>84.78</strong>（昨低下方 0.60 ATR ＝ 缓冲 6.53%）</td><td>评分 2 · 风险 5.92（<strong>6.53%</strong>）。回踩（突破位 88.22） ＋ 三重底；周五 −1.59%、区间 17%；高出回踩区间 0.6 ATR；周五进标普 600，量是机械成交（四巫日）。</td></tr><tr><td class="ctr">ATEX</td><td>无线频谱（① 池 · 电信服务）</td><td>9EMA 上</td><td>双底：80.77（12-11） → 再探 96.17（12-16），没破前低。RS <strong>+2.4</strong>、ADR <strong>9.15%</strong>、20 日额 $36M、触发→止损 <strong>1.51 ATR</strong>。</td><td>99.88 – 105.60（收盘高出上沿 0.7 ATR）；下沿低于失效位</td><td>止损 99.37（0.7 ATR）<br>回踩 32 股<br>突破 13 股</td><td><strong>113.84</strong>（昨高上方一档）</td><td><strong>100.42</strong>（昨低下方 0.60 ATR ＝ 缓冲 11.79%）</td><td>评分 2 · 风险 13.42（<strong>11.79%</strong>）。Anterix 900MHz 频谱；双底；周五 +2.23%、区间 73%；高出回踩区间 0.7 ATR（下沿低于失效位）。</td></tr><tr><td class="ctr">ADPT</td><td>生科（强势板块池 · ARKG）</td><td>9EMA 上</td><td>收紧 3 天（12-01~12-09）29.82~32.22 · 突破第 1 天 +0.81%。RS <strong>+1.9</strong>、ADR <strong>5.00%</strong>、20 日额 $55M、触发→止损 <strong>1.51 ATR</strong>。</td><td>30.43 – 31.25（收盘高出上沿 0.8 ATR）；下沿低于失效位</td><td>止损 30.12（0.7 ATR）<br>回踩 176 股<br>突破 68 股</td><td><strong>33.02</strong>（昨高上方一档）</td><td><strong>30.59</strong>（昨低下方 0.60 ATR ＝ 缓冲 7.36%）</td><td>评分 2 · 风险 2.43（<strong>7.36%</strong>）。tight 突破第 1 天；周五 +2.46%、区间 64%；高出回踩区间 0.8 ATR（下沿低于失效位）。</td></tr></tbody></table><div class="entry-legend">
+  <div class="el-title">入场：回踩挂限价，spring / 突破看 bar</div>
+  <div class="co-list">
+    <div class="co-item"><b>回踩</b>：限价挂在「回踩限价（21–9EMA）」那一列的区间里，等回踩成交；<b>收在区间下方</b>的挂上就会成交，不算回踩。</div>
+    <div class="co-item"><b>spring</b>：一根<b>收盘站回 9EMA 上方、收盘位置 ≥60%</b>
+      的 K 线，该 bar 收盘或次日开盘进，止损放该 bar 低点下方。</div>
+    <div class="co-item"><b>止损 · 股数</b>：止损挂回踩区间下沿，离买价不到 0.7 ATR 就再往下放到 0.7 ATR —— 挂在日内噪音里才会想挪；股数分两个：<b>回踩</b>＝风险额 ÷（上沿 − 止损），<b>突破</b>＝风险额 ÷（触发价 − 止损），买得比触发价高就照成交价重算；各占一整笔风险额，<b>二选一</b>。股数按风险额 $200 算（单笔 $400 · 广度档位半仓减半）；止损挂上就不往下改（2b）。「失效」列是台账判 setup 的线，不是挂单止损。</div>
+    <div class="co-item"><b>tight</b>：<b>收盘</b>站上突破位 ＋ <b>量 ≥1.5×</b>才算。
+      <b>不要把单子挂在突破点</b>——每一次假突破都会成交。</div>
+    <div class="co-item"><b>shakeout+burst</b>：等开盘后第一根放量动量 bar，止损放洗盘低点下方。</div>
+    <div class="co-item"><b>2 wick</b>：加分项，<b>不是入场形态</b>，没有自己的触发 bar。</div>
+    <div class="co-item"><b>不做</b>：开盘跳空高开 &gt;1×ATR（追高）；触发 bar 量 &lt;0.8×（没买盘）。</div>
+  </div>
+</div><div class="callout"><div class="co-list"><div class="co-item"><strong>突破恢复（12/18 你定的）</strong>：A 级允许执行，触发价＝昨高上方一档、收盘站上才算。<strong>A 级 4 只：PRM · CDNA · ATEX · ADPT；今天没有 B 级</strong> —— 两池 48 只、A 级闸门全过 4 只（按看线评分 → RS → 风险% 排，前 7 进 A、后 7 进 B，今天没有名额外的）</div><div class="co-item">没过的 44 只主要卡在 RS（29 只）和 离 9EMA 太远（17 只）。<strong>离 9EMA 超过 1.00 ATR 的不收</strong>（12/02 你定的）：两池里有 17 只超线，其中别的闸门都过、只卡这一条的有 4 只：CPAY（+1.27 ATR）、RPD（+1.20 ATR）、SAIL（+1.31 ATR）、ZETA（+1.49 ATR）。<strong>4 只里 1 只来自 ② 钱在哪、3 只来自 ① 池</strong>：生科 2 只（CDNA · ADPT）、特种化学品 1 只（PRM）、无线频谱 1 只（ATEX）。<strong>和 12/18 那 2 只重合 0 只：无</strong></div><div class="co-item">SHOP 卡在 RS 为负</div><div class="co-item">SAIL 卡在 9EMA 太远那条。<strong>周五那场</strong>：上一份 2 只里盘中过昨高 2 只（SHOP / SAIL），收盘站住 1 只（SAIL）</div><div class="co-item">台账认的突破 1 只：SAIL</div><div class="co-item">收盘没有破失效的，台账当天没有判 miss 的。纸面的回踩限价组 2 只都没回踩到。<strong>两问① 那 13 只「回踩已收回」</strong>：ATEX 进了 A 级、GTLB 卡在 RS −0.0</div><div class="co-item">其余 11 只今天不在两池里，其中 GTLB · KYMR 你已经持有。<strong>回踩限价</strong>：<strong>4 只都收在区间上方，今天没有已在区间内的</strong></div><div class="co-item">CDNA / ATEX / ADPT 下沿低于失效位。<strong>3 个交易日的窗口内都没有财报。</strong><strong>看线的 setup 名单和空头扫描今天没要到</strong>：它按你 12/16 说的只盯「setup」「想买的股」两个组，全名单没再算，这份只有这边一侧。</div></div></div></section><section id="shortscan"><h2>12 short setup 扫描（只做提示，不是让你去做空）</h2><div class="callout">只给多头候选挑红旗，不产生做空动作；扫了报告里提到的票，37 只 ≥3/6。<strong>A / B 4 只都不在表里</strong>。<strong>看线的做空名单今天没要到</strong>，这张表只有这边一侧。5/6 以上的有 12 只（见表）。<strong>持仓里在表里的：GLD 5/6、VOO 4/6</strong>。</div><table class="fixed-cols"><colgroup><col style="width:7%"><col style="width:12%"><col style="width:10%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:30%"></colgroup><thead><tr><th class="">TICKER</th><th class="">板块</th><th class="ctr">MACD</th><th class="ctr">KDJ</th><th class="ctr">Lower High</th><th class="">距 50MA</th><th class="">涨/跌量比</th><th class="num">距52周高</th><th class="">为什么标它</th></tr></thead><tbody><tr><td>AAOI</td><td>光通信</td><td class="ctr">金叉 +1.19</td><td class="ctr">J 80 K&gt;D</td><td class="ctr">yes</td><td>-4.30×ATR</td><td>0.87</td><td class="num dn">-84.85%</td><td>趋势 · 更低高点 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>ASML</td><td>半导体 · SOXX</td><td class="ctr">金叉 +21.37</td><td class="ctr">J 110 K&gt;D</td><td class="ctr">yes</td><td>-0.54×ATR</td><td>1.00</td><td class="num dn">-28.09%</td><td>趋势 · 更低高点 · 反弹到阻力 · 反弹缩量 · 深度回撤</td></tr><tr><td>CRCL</td><td>加密金融</td><td class="ctr">金叉 +0.86</td><td class="ctr">J 48 K&gt;D</td><td class="ctr">yes</td><td>-4.65×ATR</td><td>0.96</td><td class="num dn">-67.44%</td><td>趋势 · 更低高点 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>GLD</td><td>黄金 ETF</td><td class="ctr">金叉 +0.83</td><td class="ctr">J 6 K&lt;D</td><td class="ctr">yes</td><td>-2.90×ATR</td><td>0.89</td><td class="num dn">-34.47%</td><td><strong>你持有</strong>；趋势 · 更低高点 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>IYT</td><td>铁路 · IYT</td><td class="ctr">死叉 -0.48</td><td class="ctr">J 30 K&gt;D</td><td class="ctr">yes</td><td>-1.61×ATR</td><td>0.60</td><td class="num dn">-12.57%</td><td>趋势 · 更低高点 · 反弹到阻力 · 反弹缩量 · RS 为负</td></tr><tr><td>MCHP</td><td>半导体 · SOXX</td><td class="ctr">金叉 +0.78</td><td class="ctr">J 102 K&gt;D</td><td class="ctr">yes</td><td>-0.41×ATR</td><td>0.92</td><td class="num dn">-37.90%</td><td>趋势 · 更低高点 · 反弹到阻力 · 反弹缩量 · 深度回撤</td></tr><tr><td>MSTR</td><td>软件 · IGV</td><td class="ctr">金叉 +0.86</td><td class="ctr">J 40 K&gt;D</td><td class="ctr">yes</td><td>-7.34×ATR</td><td>0.93</td><td class="num dn">-69.97%</td><td>趋势 · 更低高点 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>NAT</td><td>油轮航运</td><td class="ctr">金叉 +0.02</td><td class="ctr">J 54 K&gt;D</td><td class="ctr">—</td><td>0.03×ATR</td><td>0.83</td><td class="num dn">-19.88%</td><td>趋势 · 反弹到阻力 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>SOFI</td><td>金融科技</td><td class="ctr">金叉 +0.06</td><td class="ctr">J 70 K&gt;D</td><td class="ctr">yes</td><td>-2.05×ATR</td><td>0.98</td><td class="num dn">-56.03%</td><td>趋势 · 更低高点 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>STNG</td><td>油轮航运</td><td class="ctr">死叉 -0.15</td><td class="ctr">J 47 K&gt;D</td><td class="ctr">—</td><td>-0.73×ATR</td><td>0.86</td><td class="num dn">-16.23%</td><td>趋势 · 反弹到阻力 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>TNK</td><td>油轮航运</td><td class="ctr">死叉 -0.04</td><td class="ctr">J 47 K&gt;D</td><td class="ctr">—</td><td>-0.46×ATR</td><td>0.84</td><td class="num dn">-18.14%</td><td>趋势 · 反弹到阻力 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>ZD</td><td>数字媒体</td><td class="ctr">金叉 +0.12</td><td class="ctr">J 54 K&gt;D</td><td class="ctr">yes</td><td>-1.69×ATR</td><td>0.90</td><td class="num dn">-16.87%</td><td>趋势 · 更低高点 · 反弹缩量 · RS 为负 · 深度回撤</td></tr><tr><td>APLD</td><td>加密矿 · WGMI</td><td class="ctr">金叉 +0.06</td><td class="ctr">J 57 K&gt;D</td><td class="ctr">yes</td><td>-2.58×ATR</td><td>0.86</td><td class="num dn">-75.81%</td><td>趋势 · 更低高点 · 反弹缩量 · 深度回撤</td></tr><tr><td>CRDO</td><td>半导体 · SOXX</td><td class="ctr">金叉 +2.35</td><td class="ctr">J 97 K&gt;D</td><td class="ctr">yes</td><td>-2.76×ATR</td><td>0.97</td><td class="num dn">-66.82%</td><td>趋势 · 更低高点 · 反弹缩量 · 深度回撤</td></tr><tr><td>CRWV</td><td>软件</td><td class="ctr">金叉 +1.43</td><td class="ctr">J 110 K&gt;D</td><td class="ctr">yes</td><td>0.45×ATR</td><td>0.95</td><td class="num dn">-59.85%</td><td>趋势 · 更低高点 · 反弹缩量 · 深度回撤</td></tr><tr><td>DXCM</td><td>医疗器械 · IHI</td><td class="ctr">金叉 +0.19</td><td class="ctr">J 90 K&gt;D</td><td class="ctr">—</td><td>-0.66×ATR</td><td>0.78</td><td class="num dn">-14.52%</td><td>趋势 · 反弹到阻力 · 反弹缩量 · RS 为负</td></tr><tr><td>ETHA</td><td>以太坊现货 ETF</td><td class="ctr">金叉 +0.44</td><td class="ctr">J 89 K&gt;D</td><td class="ctr">yes</td><td>-5.27×ATR</td><td>1.37</td><td class="num dn">-56.19%</td><td>趋势 · 更低高点 · RS 为负 · 深度回撤</td></tr><tr><td>EWJ</td><td>日本股市 ETF</td><td class="ctr">金叉 +0.08</td><td class="ctr">J 74 K&gt;D</td><td class="ctr">—</td><td>-1.39×ATR</td><td>0.99</td><td class="num dn">-11.00%</td><td>趋势 · 反弹到阻力 · 反弹缩量 · RS 为负</td></tr><tr><td>GOOGL</td><td>量子计算 · QTUM</td><td class="ctr">金叉 +0.82</td><td class="ctr">J 71 K&gt;D</td><td class="ctr">yes</td><td>-1.47×ATR</td><td>1.24</td><td class="num dn">-30.73%</td><td>趋势 · 更低高点 · RS 为负 · 深度回撤</td></tr><tr><td>IAI</td><td>券商 · IAI</td><td class="ctr">死叉 -0.13</td><td class="ctr">J 50 K&gt;D</td><td class="ctr">—</td><td>-1.36×ATR</td><td>0.37</td><td class="num dn">-13.44%</td><td>趋势 · 反弹到阻力 · 反弹缩量 · RS 为负</td></tr><tr><td>MOO</td><td>农产品 · MOO</td><td class="ctr">死叉 -0.24</td><td class="ctr">J 18 K&lt;D</td><td class="ctr">—</td><td>-2.76×ATR</td><td>0.36</td><td class="num dn">-12.80%</td><td>趋势 · 反弹到阻力 · 反弹缩量 · RS 为负</td></tr><tr><td>PEP</td><td>饮料 · IYK</td><td class="ctr">死叉 -0.19</td><td class="ctr">J 80 K&gt;D</td><td class="ctr">—</td><td>0.87×ATR</td><td>1.14</td><td class="num dn">-15.36%</td><td>趋势 · 反弹到阻力 · RS 为负 · 深度回撤</td></tr><tr><td>REM</td><td>按揭地产信托 · REM</td><td class="ctr">金叉 +0.05</td><td class="ctr">J 56 K&gt;D</td><td class="ctr">—</td><td>-1.31×ATR</td><td>1.07</td><td class="num dn">-29.27%</td><td>趋势 · 反弹到阻力 · RS 为负 · 深度回撤</td></tr><tr><td>SOXL</td><td>半导体 · SOXX</td><td class="ctr">金叉 +3.03</td><td class="ctr">J 109 K&gt;D</td><td class="ctr">yes</td><td>拆股存疑</td><td>0.98</td><td class="num">拆股存疑</td><td>趋势 · 更低高点 · 反弹缩量 · 深度回撤</td></tr><tr><td>TSM</td><td>半导体 · SOXX</td><td class="ctr">金叉 +2.96</td><td class="ctr">J 104 K&gt;D</td><td class="ctr">yes</td><td>-1.61×ATR</td><td>0.77</td><td class="num dn">-26.94%</td><td>趋势 · 更低高点 · 反弹缩量 · 深度回撤</td></tr><tr><td>TTWO</td><td>电子游戏</td><td class="ctr">死叉 -3.80</td><td class="ctr">J 10 K&lt;D</td><td class="ctr">—</td><td>-0.41×ATR</td><td>1.10</td><td class="num dn">-21.03%</td><td>趋势 · 反弹到阻力 · RS 为负 · 深度回撤</td></tr><tr><td>VOO</td><td>宽基指数 · VOO</td><td class="ctr">金叉 +1.00</td><td class="ctr">J 93 K&gt;D</td><td class="ctr">—</td><td>-0.91×ATR</td><td>0.84</td><td class="num dn">-6.65%</td><td><strong>你持有</strong>；趋势 · 反弹到阻力 · 反弹缩量 · RS 为负</td></tr><tr><td>CLSK</td><td>加密矿 · WGMI</td><td class="ctr">金叉 +0.16</td><td class="ctr">J 97 K&gt;D</td><td class="ctr">yes</td><td>-1.86×ATR</td><td>1.23</td><td class="num dn">-71.31%</td><td>趋势 · 更低高点 · 深度回撤</td></tr><tr><td>CSCO</td><td>网安 · CIBR</td><td class="ctr">金叉 +2.24</td><td class="ctr">J 93 K&gt;D</td><td class="ctr">yes</td><td>4.92×ATR</td><td>0.94</td><td class="num dn">-1.02%</td><td>趋势 · 更低高点 · 反弹缩量</td></tr><tr><td>DBA</td><td>农产品 · DBA</td><td class="ctr">金叉 +0.01</td><td class="ctr">J 59 K&gt;D</td><td class="ctr">—</td><td>-2.56×ATR</td><td>1.26</td><td class="num dn">-11.11%</td><td>趋势 · 反弹到阻力 · RS 为负</td></tr><tr><td>FRO</td><td>油轮航运</td><td class="ctr">金叉 +0.02</td><td class="ctr">J 54 K&gt;D</td><td class="ctr">—</td><td>0.20×ATR</td><td>1.15</td><td class="num dn">-16.36%</td><td>趋势 · 反弹到阻力 · 深度回撤</td></tr><tr><td>INTC</td><td>半导体 · SOXX</td><td class="ctr">金叉 +1.15</td><td class="ctr">J 104 K&gt;D</td><td class="ctr">yes</td><td>-2.34×ATR</td><td>1.02</td><td class="num dn">-58.69%</td><td>趋势 · 更低高点 · 深度回撤</td></tr><tr><td>MARA</td><td>加密矿 · WGMI</td><td class="ctr">金叉 +0.04</td><td class="ctr">J 59 K&gt;D</td><td class="ctr">yes</td><td>-2.35×ATR</td><td>1.03</td><td class="num dn">-69.32%</td><td>趋势 · 更低高点 · 深度回撤</td></tr><tr><td>OOMA</td><td>云通讯</td><td class="ctr">金叉 +0.52</td><td class="ctr">J 99 K&gt;D</td><td class="ctr">yes</td><td>4.62×ATR</td><td>0.85</td><td class="num dn">-5.42%</td><td>趋势 · 更低高点 · 反弹缩量</td></tr><tr><td>PURR</td><td>加密容器</td><td class="ctr">金叉 +0.15</td><td class="ctr">J 108 K&gt;D</td><td class="ctr">yes</td><td>-0.80×ATR</td><td>1.07</td><td class="num dn">-44.72%</td><td>趋势 · 更低高点 · 深度回撤</td></tr><tr><td>SNOW</td><td>软件 · IGV</td><td class="ctr">金叉 +1.79</td><td class="ctr">J 62 K&gt;D</td><td class="ctr">—</td><td>-0.25×ATR</td><td>1.00</td><td class="num dn">-23.32%</td><td>趋势 · 反弹到阻力 · 深度回撤</td></tr><tr><td>SPCX</td><td>太空 · NASA</td><td class="ctr">金叉 +2.36</td><td class="ctr">J 97 K&gt;D</td><td class="ctr">yes</td><td>1.61×ATR</td><td>1.07</td><td class="num dn">-31.75%</td><td>趋势 · 更低高点 · 深度回撤</td></tr></tbody></table></section>
+<footer class="source"><p>口径日 2026-12-18（周五）美股收盘（cache market_20261221.json，data_date 已校验；补票后 metrics 282 只：持仓 ＋ 新闻里的票 ＋ setup 命中的票 ＋ RS 表里缺的票 ＋ 上一份的候选；ANT 上市不满 30 根 K 线，没进 cache）。本份是定时接力版（16:30 SGT 开工）：x failed（今天和昨天两轮都被 Cloudflare 验证页拦在开工那一步，没采到，X 那节读的是 12/19 那份、只到美东周五晚上）、tradebook skipped（周末没有新交易日，只做了核对：两边 0 差异、在持 19 笔）、盘后 skipped（12/18 那份 12/19 10:38 SGT 已出）。行情主段是本会话 16:46–16:50 SGT 自己取的（周一形状），16:49 和 17:02 SGT 拿 moomoo 快照比了持仓和指数的收盘，没有不一致。扫描是本会话 16:52–17:17 SGT 跑的；取数、扫描、组装、渲染都套了口径日锁（17:00 SGT 起是美东盘前）。行情与指标：longport 日线（前复权）· moomoo 板块成分与 leaders 组（9 只：MSI · LSCC · IYZ · ANET · OOMA · APG · TTWO · NTSK · NET，比上一份多了 MSI · LSCC · IYZ，是你自己调的）；11/27 起盘前不读你 moomoo 里自己点的那一组。SOXL 被 fetch_market_data 标成疑似拆股未复权，它的滚动窗口指标本份没用。finviz 行业榜是周六早上抓好的那份（2026-12-18 21:18 ET，对拍过 K 线），直接用、没重抓。02 · B 的跨资产排名表 16:52 SGT 取到了（夜盘/盘前截到美东 03:50）。期权 gamma：16:46 SGT 取，标普期权 Put 墙 700 / Call 墙 750、QQQ Put 墙 670 / Call 墙 680；周五四巫日到期之后重排过。广度：Stockbee 12/18 那行 516 / 228 / 30.61；12/17 那行它改过（739 / 83 / 25.86 → 752 / 85 / 26.52）。 财报日历今天又没抓成：Nasdaq 接口本会话 16:50 SGT 七天全超时（12/18 那天也是），按规矩不落空文件，沿用 12/17 那份（覆盖到 12/22，12/23 以后的看不到）；标普候选扫描（scan_sp500_candidates）用的是同一个接口，试了两次都超时，14 节沿用上一次的结果。夜盘价：moomoo 周日晚那一场，美东周一 04:00 收（快照 17:02 SGT 取）—— 只进新闻和要点，不进任何闸门；涨跌按 夜盘价 ÷ 周五正盘收盘 自己算。 今天 VOO / QQQ / SMH / RSP 和行业 SPDR 等除息（moomoo 的夜盘基准比周五收盘低一截：VOO 2.04、QQQ 1.18、RSP 0.81、SMH 1.24 美元）：这些票的夜盘涨跌用的是 moomoo 自己给的、已扣除息；开头「今日核心脉络」的事实表里它们的盘前涨跌没扣除息、偏低，正文没引。候选 Day 1（12/16）的低点是除息前的价。宏观那行的 UUP 29.78 是今天的盘前价（周五收 30.49），看着是年度分红除息、今年的公告没查到；信号灯里 UUP 的读数用的是周五收盘。 IWM 12/15 除过息，它的 Day 1 低点按除息后的 259.80 算。开头「今日核心脉络」读的是盘前价（事实表 pulse_facts，美东 04:02），和正文的周日夜盘不是同一个时刻。X：只有 12/19 那份 xdesk（90 条原始、15 个账号），没有重新扫；盘中交接：问了也回了（17:10 SGT），setup 名单和空头扫描今天没要到 —— 它按你 12/16 23:13 说的只盯「setup」「想买的股」两个组，全名单没再算，所以名单和做空体检只有这边一侧。周五那场谁过了突破位、谁破了失效我用日线自己核过。 突破恢复（你 12/18 00:13 说的「明天突破继续」）：A 级允许执行，「止损 · 股数」分回踩、突破两个股数（同一个止损，二选一）。口径日 12/18 是四巫日 ＋ 标普季调，那天的量手写里不当证据。A / B 不收收盘高出 9EMA 超过 1.00 ATR 的（12/02 你定的，12/03 起）；12/05 起 A / B 不再卡 ADR（你定的）。股数：今天档位是半仓，「止损 · 股数」按每笔 $200 算（规则写明半仓减半）。收购钉住：SLAB · MOD · LNTH · GSAT · RYTM 五只都是无人值守时加进 data/deal_pinned.json 的，还等你点头（GSAT 是现金 / 换股任选，算不算由你定）。挂单：16:53 和 16:57 SGT 只读核过 —— moomoo 持仓 BUG 80 · PRCH 170 · OKTA 15 · ZS 13 · ARGX 3 · KYMR 20 · ELVN 60 · INFQ 100 · VOO 4，活跃止损 7 张（BUG 51.00 · KYMR 149.00 · ELVN 47.00 是 STOP_LIMIT、含盘前盘后；PRCH 21.40 · ZS 246.00 · OKTA 201.70 · ARGX 1115.20 是 STOP 市价、只在正盘），INFQ 没有止损单；长桥持仓 NTSK 60 · PANW 6 · IBM 14 · GTLB 61 · APG 66 · SMMT 100 · ARKG 80 · SHOP 18 · VOO 12 · GLD 8，活跃止损 8 张（NTSK 32.10 · PANW 420.49 触价限价；APG 43.07 · GTLB 45.40 · IBM 270.00 · SMMT 22.60 · ARKG 46.08 · SHOP 155.90 触价市价）。实盘和台账逐只一致；本份没改台账。新闻：读的都是媒体转述（CNBC / Fox Business / Al Jazeera / investingLive / Yahoo 转 Politico / 华盛顿邮报 / ABC / 路透 / Fox / ic.com / Longbridge / HK MoneyClub / TokenPost / roic.ai / FXStreet / TradingView / Futu / 3news / newsquawk / Global Banking &amp; Finance / tradingeconomics / KuCoin / cryptonews）；周五收盘、密歇根信心那几条 12/19 盘后报告核过；特朗普周五那两条是从 12/19 那份 xdesk 看到、再上网核的。芯片出口管制一揽子的文本还没公布，写的是媒体报的框架，众议院表决的时刻各家没写齐；韩国稳定基金「已启动」只有转述；中国 12 月 LPR 的结果没查到；布油 / WTI 是周一早盘的约数。12/19–12/20 没查到特朗普新的市场相关帖子。SEC（13F / 13D / 13G）：没扫成，需要你当次同意（请求头要带你的邮箱，定时跑不发）。标普：SSNC 今天收盘进标普 400（12/16 盘后那条：SSNC 进 400、KBR 降 600、MIAX 进 600，12/22 生效，日程表只收了 SSNC）；今天没有新公告。</p></footer>
+</main><button id="to-top" title="回到顶部" aria-label="回到顶部">&#8593;</button><script>(function(){var b=document.getElementById("to-top");function t(){b.classList.toggle("on",window.scrollY>600);}window.addEventListener("scroll",t,{passive:true});t();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body>
+</html>
