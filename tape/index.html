@@ -189,7 +189,7 @@ tr.row-warn td{background:var(--red-bg)}
 .toc a{flex:0 0 auto;position:relative;bottom:-1px;padding:7px 14px;
   color:var(--muted);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;
   background:#f4f5f7;border:1px solid var(--line);border-radius:9px 9px 0 0}
-.toc a:hover,.toc a:focus{background:#fff;color:var(--blue);border-bottom-color:#fff}
+.toc a:hover,.toc a:focus-visible,.toc a.on{background:#fff;color:var(--blue);border-bottom-color:#fff}
 
 .source{font-size:12px;color:var(--muted)}
 .placeholder{color:var(--muted);font-style:italic}
@@ -687,6 +687,10 @@ strong.up,strong.down{font-size:inherit}
    章节一多就有一半藏在右边看不见（而且滚动条被 ::-webkit-scrollbar{height:0} 隐藏了，
    连"可以滑"这个提示都没有）。改成允许换行：宁可占两行，也不要藏起来。 */
 .toc{flex-wrap:wrap;overflow-x:visible;row-gap:3px;padding-bottom:8px}
+/* 2026-12-24 Vic：「你的标签页和每个板块似乎不是相符的」—— 点标签跳过去，节标题要露在标签栏下面。
+   准确的高度由 render_report.inject_toc_follow 量；这两行只是脚本不跑时的兜底。 */
+html{scroll-padding-top:116px}
+@media(max-width:640px){html{scroll-padding-top:170px}.toc{padding:6px 8px 6px}.toc a{padding:5px 9px;font-size:12px}}
 
 /* 「本周五个核心结论」（Vic：「一堆黑字在一起一整块，又长又多」）。
    builder 本来就支持「标题句|支撑句」拆成 kt-head / kt-body，只是我一直没用竖线，
@@ -726,6 +730,17 @@ strong.up,strong.down{font-size:inherit}
   font-size:16px;line-height:1.9;font-weight:700;color:var(--text)}
 .pulse .pl-sum .pl-k{display:inline-block;margin-right:8px;padding:0 9px;border-radius:999px;
   background:var(--blue);color:#fff;font-size:12px;font-weight:800;line-height:1.8;vertical-align:2px}
+/* 2026-12-24 Vic「宏观消息归入盘前30秒速读」：上面几条不动，底下加两格 —— 宏观消息、日程。来源小字跟在每条后面 */
+.pulse .pl-from{margin-left:8px;font-size:12px;color:var(--muted)}
+.pulse .pl-more{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 28px;
+  margin:2px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.pulse .pl-more .pl-k{display:inline-block;margin-bottom:6px;padding:0 9px;border-radius:999px;
+  background:#e8f0fd;color:var(--blue);font-size:12px;font-weight:800;line-height:1.8}
+.pulse .pl-more ul{margin:0;padding:0;list-style:none}
+.pulse .pl-more li{margin:0 0 5px;font-size:14px;line-height:1.75}
+.pulse .pl-days li{display:grid;grid-template-columns:5.8em minmax(0,1fr);gap:0 10px}
+.pulse .pl-days b{font-weight:700;white-space:nowrap}
+@media(max-width:760px){.pulse .pl-more{grid-template-columns:1fr}}
 
 /* 🔴 今日主线（2026-08-28 Vic：「我读盘前都没注意你判断了软件」）——
    判断写在 04 新闻里、行动层只剩一句「不要抢」，等于没写。这一条排在标题正下方、
@@ -756,21 +771,5 @@ strong.up,strong.down{font-size:inherit}
 .month-lede{margin:0 0 14px}
 ul.month-src{padding-left:22px;margin:0 0 18px}
 ul.month-src li{margin:0 0 10px;line-height:1.85}
-
-/* ✂️ 短写法（2026-12-24 Vic：「你的报告语言可以这么简洁吗」，规则在 scripts/concise.py）——
-   开头一段：一小句一块，手机上不从中间断开；表下面的固定说明收进「口径」，点开才看到。 */
-.pulse .pl-sum:last-child{margin-bottom:8px}
-.pulse .pl-sum .ph{display:inline-block;margin-right:.55em}
-details.src{margin:4px 0 8px;font-size:12px;color:var(--muted)}
-details.src>summary{display:inline-block;cursor:pointer;padding:1px 9px;border:1px solid var(--line);border-radius:999px;
-  background:var(--panel);font-size:12px;color:var(--muted);list-style:none}
-details.src>summary::-webkit-details-marker{display:none}
-details.src>summary::after{content:" ▾"}
-details.src[open]>summary::after{content:" ▴"}
-details.src>p{margin:6px 0 0}
-details.more>summary{cursor:pointer;list-style:none;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
-details.more>summary::-webkit-details-marker{display:none}
-details.more[open]>summary{margin-bottom:6px;font-weight:700}
-@media(max-width:640px){details.more[open]{white-space:normal;min-width:240px}}
 </style></head><body><div class="wrap">
-<h1>盘中看线</h1><ul><li><a href="2026-12-23-tape.html">2026-12-23</a></li><li><a href="2026-12-22-tape.html">2026-12-22</a></li><li><a href="2026-12-21-tape.html">2026-12-21</a></li><li><a href="2026-12-18-tape.html">2026-12-18</a></li><li><a href="2026-12-17-tape.html">2026-12-17</a></li><li><a href="2026-12-16-tape.html">2026-12-16</a></li><li><a href="2026-12-10-tape.html">2026-12-10</a></li><li><a href="2026-12-09-tape.html">2026-12-09</a></li><li><a href="2026-12-07-tape.html">2026-12-07</a></li><li><a href="2026-12-04-tape.html">2026-12-04</a></li><li><a href="2026-12-03-tape.html">2026-12-03</a></li><li><a href="2026-12-02-tape.html">2026-12-02</a></li><li><a href="2026-12-01-tape.html">2026-12-01</a></li><li><a href="2026-11-30-tape.html">2026-11-30</a></li><li><a href="2026-11-27-tape.html">2026-11-27</a></li><li><a href="2026-11-25-tape.html">2026-11-25</a></li><li><a href="2026-11-20-tape.html">2026-11-20</a></li><li><a href="2026-11-19-tape.html">2026-11-19</a></li><li><a href="2026-11-18-tape.html">2026-11-18</a></li><li><a href="2026-11-17-tape.html">2026-11-17</a></li><li><a href="2026-11-16-tape.html">2026-11-16</a></li><li><a href="2026-11-13-tape.html">2026-11-13</a></li><li><a href="2026-11-12-tape.html">2026-11-12</a></li><li><a href="2026-11-11-tape.html">2026-11-11</a></li><li><a href="2026-11-09-tape.html">2026-11-09</a></li><li><a href="2026-11-06-tape.html">2026-11-06</a></li><li><a href="2026-11-05-tape.html">2026-11-05</a></li><li><a href="2026-11-04-tape.html">2026-11-04</a></li><li><a href="2026-11-03-tape.html">2026-11-03</a></li><li><a href="2026-11-02-tape.html">2026-11-02</a></li><li><a href="2026-10-30-tape.html">2026-10-30</a></li><li><a href="2026-10-29-tape.html">2026-10-29</a></li><li><a href="2026-10-28-tape.html">2026-10-28</a></li><li><a href="2026-10-27-tape.html">2026-10-27</a></li><li><a href="2026-10-26-tape.html">2026-10-26</a></li></ul></div></body></html>
+<h1>盘中看线</h1><ul><li><a href="2026-12-24-tape.html">2026-12-24</a></li><li><a href="2026-12-23-tape.html">2026-12-23</a></li><li><a href="2026-12-22-tape.html">2026-12-22</a></li><li><a href="2026-12-21-tape.html">2026-12-21</a></li><li><a href="2026-12-18-tape.html">2026-12-18</a></li><li><a href="2026-12-17-tape.html">2026-12-17</a></li><li><a href="2026-12-16-tape.html">2026-12-16</a></li><li><a href="2026-12-10-tape.html">2026-12-10</a></li><li><a href="2026-12-09-tape.html">2026-12-09</a></li><li><a href="2026-12-07-tape.html">2026-12-07</a></li><li><a href="2026-12-04-tape.html">2026-12-04</a></li><li><a href="2026-12-03-tape.html">2026-12-03</a></li><li><a href="2026-12-02-tape.html">2026-12-02</a></li><li><a href="2026-12-01-tape.html">2026-12-01</a></li><li><a href="2026-11-30-tape.html">2026-11-30</a></li><li><a href="2026-11-27-tape.html">2026-11-27</a></li><li><a href="2026-11-25-tape.html">2026-11-25</a></li><li><a href="2026-11-20-tape.html">2026-11-20</a></li><li><a href="2026-11-19-tape.html">2026-11-19</a></li><li><a href="2026-11-18-tape.html">2026-11-18</a></li><li><a href="2026-11-17-tape.html">2026-11-17</a></li><li><a href="2026-11-16-tape.html">2026-11-16</a></li><li><a href="2026-11-13-tape.html">2026-11-13</a></li><li><a href="2026-11-12-tape.html">2026-11-12</a></li><li><a href="2026-11-11-tape.html">2026-11-11</a></li><li><a href="2026-11-09-tape.html">2026-11-09</a></li><li><a href="2026-11-06-tape.html">2026-11-06</a></li><li><a href="2026-11-05-tape.html">2026-11-05</a></li><li><a href="2026-11-04-tape.html">2026-11-04</a></li><li><a href="2026-11-03-tape.html">2026-11-03</a></li><li><a href="2026-11-02-tape.html">2026-11-02</a></li><li><a href="2026-10-30-tape.html">2026-10-30</a></li><li><a href="2026-10-29-tape.html">2026-10-29</a></li><li><a href="2026-10-28-tape.html">2026-10-28</a></li><li><a href="2026-10-27-tape.html">2026-10-27</a></li><li><a href="2026-10-26-tape.html">2026-10-26</a></li></ul></div></body></html>
