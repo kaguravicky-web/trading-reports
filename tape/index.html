@@ -388,6 +388,8 @@ tr.row-mute td{background:#f4f5f7;color:var(--muted)}
 table.fixed-cols{table-layout:fixed}
 table.fixed-cols td{overflow-wrap:anywhere}
 th{white-space:nowrap}
+/* 2026-12-25 Vic「ma和rs字重叠了」：列宽固定的表，表头放不下就在空格 / 全角括号处换行，不压到隔壁 */
+@media(min-width:641px){table.fixed-cols th{white-space:normal;word-break:keep-all}}
 
 .trend-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .trend-tag.down{color:var(--red);background:var(--red-bg)}
@@ -730,17 +732,18 @@ html{scroll-padding-top:116px}
   font-size:16px;line-height:1.9;font-weight:700;color:var(--text)}
 .pulse .pl-sum .pl-k{display:inline-block;margin-right:8px;padding:0 9px;border-radius:999px;
   background:var(--blue);color:#fff;font-size:12px;font-weight:800;line-height:1.8;vertical-align:2px}
-/* 2026-12-24 Vic「宏观消息归入盘前30秒速读」：上面几条不动，底下加两格 —— 宏观消息、日程。来源小字跟在每条后面 */
+/* 2026-12-24 Vic「宏观消息归入盘前30秒速读」：上面几条不动，底下加两块 —— 宏观消息、日程。来源小字跟在每条后面。
+   12/25「不要两列，日程换行接着宏观消息」→ 一列 */
 .pulse .pl-from{margin-left:8px;font-size:12px;color:var(--muted)}
-.pulse .pl-more{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 28px;
-  margin:2px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.pulse .pl-more{display:grid;gap:12px;margin:2px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 .pulse .pl-more .pl-k{display:inline-block;margin-bottom:6px;padding:0 9px;border-radius:999px;
   background:#e8f0fd;color:var(--blue);font-size:12px;font-weight:800;line-height:1.8}
 .pulse .pl-more ul{margin:0;padding:0;list-style:none}
 .pulse .pl-more li{margin:0 0 5px;font-size:14px;line-height:1.75}
 .pulse .pl-days li{display:grid;grid-template-columns:5.8em minmax(0,1fr);gap:0 10px}
 .pulse .pl-days b{font-weight:700;white-space:nowrap}
-@media(max-width:760px){.pulse .pl-more{grid-template-columns:1fr}}
+/* 12/25 起盘前抬头只剩标题那一行 */
+header.solo h1{margin:0}
 
 /* 🔴 今日主线（2026-08-28 Vic：「我读盘前都没注意你判断了软件」）——
    判断写在 04 新闻里、行动层只剩一句「不要抢」，等于没写。这一条排在标题正下方、
@@ -758,6 +761,15 @@ html{scroll-padding-top:116px}
 .mainline.ok .ml-flag{background:var(--green-bg);color:var(--green)}
 .mainline .ml-reason{font-size:15px;color:var(--text);max-width:var(--measure)}
 .mainline .ml-note{font-size:14px;color:var(--muted);margin-top:4px;max-width:var(--measure)}
+/* 2026-12-25 Vic 自己改写的样子：一行一件事 —— 左边是什么、右边是多少；隔一条线是解禁和别的组 */
+.mainline.none{border-left-color:var(--muted)}
+.mainline .ml-list{list-style:none;margin:4px 0 2px;padding:0}
+.mainline .ml-list li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:0 12px;margin:0;
+  font-size:15px;line-height:1.95;color:var(--text)}
+.mainline .ml-list b{font-weight:400;color:var(--muted)}
+.mainline .ml-list .ml-v{font-weight:600}
+.mainline .ml-list+.ml-row{margin-top:14px}
+.mainline .ml-side{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 
 /* 📅 月报 v2 横条图（2026-10-01 建，对标老师月报「同图等比例、零轴 50%」）。
    零轴固定在正中，正收益向右（绿）、负收益向左（红）；每张图按自己的最大绝对值定比例 ——
